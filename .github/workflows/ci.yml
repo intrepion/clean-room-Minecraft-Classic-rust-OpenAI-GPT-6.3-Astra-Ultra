@@ -1,0 +1,31 @@
+name: Verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - run: python3 -m unittest discover -s tools -v
+      - run: git diff --check HEAD^ HEAD
+        if: github.event_name == 'pull_request'
+  verified:
+    name: Windkiln verification
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [contracts]
+    steps:
+      - env:
+          JOBS: ${{ toJSON(needs) }}
+        run: echo "$JOBS" | jq -e 'all(.[]; .result == "success")'

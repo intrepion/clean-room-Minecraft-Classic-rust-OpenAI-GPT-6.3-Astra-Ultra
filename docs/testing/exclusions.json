@@ -1,0 +1,4 @@
+[
+  {"component":"Rust workspaces","path":"**/tests/**","reason":"Integration test harnesses are verification inputs","verification":"Run through cargo test","issue":1,"review":"2027-03-16"},
+  {"component":"Generated bindings","path":"**/target/**","reason":"Compiler and protocol generator outputs","verification":"Exercise protocol boundaries with integration tests","issue":7,"review":"2027-03-16"}
+]
