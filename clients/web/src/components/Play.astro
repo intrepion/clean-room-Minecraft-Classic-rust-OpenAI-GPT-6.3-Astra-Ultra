@@ -1,0 +1,60 @@
+---
+import Pause from '@lucide/astro/icons/pause';
+import Touch from "./Touch.astro";
+import Play from '@lucide/astro/icons/play';
+import Sync from "./Sync.astro";
+import Cloud from "@lucide/astro/icons/cloud";
+import Download from "@lucide/astro/icons/download";
+import Rotate from '@lucide/astro/icons/refresh-ccw';
+import Close from '@lucide/astro/icons/x';
+import Home from '@lucide/astro/icons/house';
+import Help from '@lucide/astro/icons/book-open';
+import Cogs from '@lucide/astro/icons/settings';
+import Blocks from '@lucide/astro/icons/blocks';
+import Lamp from '@lucide/astro/icons/lamp';
+import Feather from '@lucide/astro/icons/feather';
+import Block from './Block.astro';
+import { names } from '../game/materials';
+import '../styles/play.css';
+---
+<section id="play" aria-label="Game" hidden>
+  <div class="readout">
+    <button id="pause" aria-label="Pause" title="Pause (Esc)" class="key icon"><Pause fill="currentColor"/></button>
+    <div class="chip"><Lamp/><span id="lit"></span></div>
+    <span id="flight" class="chip" hidden><Feather/>Flying</span>
+    <span id="position" class="chip" hidden></span>
+  </div>
+  <Touch/>
+  <div id="aim" aria-hidden="true"></div>
+  <div id="belt">
+    <div id="material"></div>
+    <div class="rack">
+      <div id="hotbar" role="toolbar" aria-label="Hotbar"></div>
+      <button id="browse" title="Browse blocks (B)" aria-label="Browse blocks"><Blocks/><small>B</small></button>
+    </div>
+  </div>
+  <div id="note" role="status" hidden></div>
+</section>
+<dialog id="paused" aria-labelledby="paused-title">
+  <h2 id="paused-title">Paused</h2>
+  <p id="world-name"></p>
+  <button class="key primary" id="resume"><Play fill="currentColor"/>Resume</button>
+  <button class="key" id="respawn"><Rotate/>Respawn</button>
+  <button class="key" data-open="help"><Help/>How to play</button>
+  <button class="key" data-open="settings"><Cogs/>Settings</button>
+  <button class="key" id="export"><Download/>Export file</button>
+  <button class="key" id="open-sync" data-open="sync"><Cloud/>World sync</button>
+  <button class="key" id="quit"><Home/>Save and quit</button>
+  <p id="save-state" role="status"></p>
+</dialog>
+<Sync/>
+<dialog id="inventory" aria-labelledby="inventory-title">
+  <button data-close class="close" aria-label="Close"><Close/></button>
+  <h2 id="inventory-title"><Blocks/>Blocks</h2>
+  <p>Choose a block for the selected slot.</p>
+  <div class="materials">
+    {names.map((name, id) => id > 0 &&
+      <button data-id={id} aria-label={name}><Block id={id}/>{name}</button>
+    )}
+  </div>
+</dialog>

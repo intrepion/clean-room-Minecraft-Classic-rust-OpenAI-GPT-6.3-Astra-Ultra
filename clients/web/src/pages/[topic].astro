@@ -1,0 +1,89 @@
+---
+import Page from '../components/Page.astro';
+import Play from '@lucide/astro/icons/play';
+import Arrow from '@lucide/astro/icons/arrow-up-right';
+export function getStaticPaths() {
+  const chapters = ['About', 'Development', 'Architecture', 'Testing', 'Benchmarks', 'Changelog'];
+  return chapters.map(name => ({ params: { topic: name.toLowerCase() }, props: { name, chapters } }));
+}
+const { name, chapters } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const repo = 'https://github.com/intrepion/clean-room-Minecraft-Classic-rust-OpenAI-GPT-6.3-Astra-Ultra';
+const source = repo + '/tree/main/';
+---
+<Page title={name + ' · Windkiln'}>
+  <main>
+    <header>
+      <a class="brand" href={base}><img src={base + 'mill.svg'} alt=""/>Windkiln</a>
+      <a class="key primary" href={base + 'play/'}><Play fill="currentColor" size={16}/>Play</a>
+    </header>
+    <article>
+      <nav aria-label="Project notes">{chapters.map(chapter =>
+        <a href={base + chapter.toLowerCase() + '/'} aria-current={chapter === name ? 'page' : undefined}>{chapter}</a>
+      )}</nav>
+      <h1>{name}</h1>
+      {name === 'About' && <>
+        <p>Windkiln is a first-person building game in a garden of floating islands. Follow the bridge to the windmill, repair the copper line, or start building a new island of your own.</p>
+        <h2>Keep your garden</h2>
+        <p>The browser saves your worlds on this device. After the game displays “Offline ready” you can return without a connection. Export a copy of your favorite world before clearing site data or switching browsers.</p>
+        <h2>Credits</h2>
+        <p>Windkiln contributors created the island designs, block illustrations, wordmark, windmill and synthesized chimes. Original artwork and sounds use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code and documentation use the <a href={source + 'LICENSE'}>MIT license</a>.</p>
+        <p>Interface typography uses Nunito and Lilita One. Controls use Lucide icons. See the <a href={base + 'notices.txt'}>font and icon licenses</a> and the <a href={source + 'assets'}>asset register</a>.</p>
+      </>}
+      {name === 'Development' && <>
+        <p>Start with the <a href={source + 'CONTRIBUTING.md'}>contributor guide</a> for the full toolchain. For the web client, install stable Rust with the WebAssembly target, the matching wasm-bindgen CLI, Node.js and npm.</p>
+        <pre><code>{'rustup target add wasm32-unknown-unknown\ncargo install wasm-bindgen-cli --version 0.2.130 --locked\ncd clients/web\nnpm ci\nnpm run build:wasm\nnpm run dev'}</code></pre>
+        <p>Rebuild WebAssembly after editing Rust. The production build includes an offline cache. Set <code>BASE_PATH</code> to the project path for a subdirectory deployment.</p>
+      </>}
+      {name === 'Architecture' && <>
+        <p>Rust owns the world, movement, block edits and power flow. A fixed simulation step keeps recorded inputs independent of the screen refresh rate.</p>
+        <h2>One garden, several displays</h2>
+        <p>The renderer draws the world with wgpu. In a browser, the WebAssembly module selects WebGPU when available and falls back to WebGL2 when possible. TypeScript handles browser input, menus, local storage and sound.</p>
+        <h2>Portable worlds</h2>
+        <p>The engine writes versioned, checksummed world files. The browser stores them in IndexedDB. A service worker caches the application separately so installing a new build can leave saved worlds intact.</p>
+        <a href={source + 'docs/decisions/'}>Read the design decisions</a>
+      </>}
+      {name === 'Testing' && <>
+        <p>Run browser tests against a production build. Playwright drives Chromium through the public controls, including world selection, keyboard help and offline launch.</p>
+        <pre><code>{'cd clients/web\nnpm ci\nnpx playwright install chromium\nnpm run build\nnpm run check\nnpm run test:e2e'}</code></pre>
+        <p>Set <code>CHROMIUM_PATH</code> to use an existing Chromium executable. Test both browser backends on hardware before comparing visual quality or frame pacing.</p>
+        <a href={source + 'docs/testing/'}>Read the verification plan</a>
+      </>}
+      {name === 'Benchmarks' && <>
+        <p>Replay a fixed sequence of inputs on seed 42. Compare the final world hash across builds to check that each one reached the same state.</p>
+        <a class="key primary" href={base + 'play/?replay=600'}><Play fill="currentColor"/>Run 600 ticks</a>
+        <h2>Measuring frame pacing</h2>
+        <p>Use the same device, display settings, resolution and workload. Capture presentation intervals externally. For a controlled comparison, allow 15 seconds of warmup, measure 60 seconds and repeat at least ten times in balanced order.</p>
+        <p>The short replay checks correctness. No measured performance results have been published here yet.</p>
+        <a href={source + 'docs/decisions/#0014--measurement'}>Measurement methodology</a>
+      </>}
+      {name === 'Changelog' && <>
+        <h2>First playable build</h2>
+        <p>Explore the floating gardens, switch between walking and flight, build with sixteen materials, and connect turbines to lamps with copper. Local worlds can travel between browsers as save files.</p>
+        <a href={repo + '/commits/main/'}>Browse the change history</a>
+      </>}
+    </article>
+    <footer>
+      <a href={source + 'docs'}>Documentation <Arrow size={17}/></a>
+      <a href={repo}>Source on GitHub <Arrow size={17}/></a>
+    </footer>
+  </main>
+</Page>
+<style>
+  :global(body) { background: linear-gradient(#74c8f1, #d4f6ef); min-height: 100dvh; }
+  main { margin: auto; width: min(94vw, 850px); padding: 2rem 0; }
+  header, footer { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
+  .brand { font: 400 clamp(1.4rem, 5vw, 2rem) Lilita, sans-serif; text-transform: uppercase; text-decoration: none; }
+  .brand img { width: 1.7em; margin-right: .22em; }
+  .brand, footer a { display: flex; align-items: center; color: var(--ink); }
+  article { margin: 1.5rem 0; padding: clamp(1rem, 5vw, 3rem); border: 3px solid var(--edge); border-radius: 20px; background: var(--paper); box-shadow: inset 0 4px white, 0 6px var(--edge); }
+  nav { display: flex; gap: .35em 1.2em; flex-wrap: wrap; border-bottom: 2px solid #e1bd86; padding-bottom: 1rem; }
+  nav a { text-decoration: none; }
+  [aria-current] { color: var(--ink); text-decoration: underline 3px #ed8d46; text-underline-offset: .4em; }
+  h1 { font-size: clamp(2.3rem, 7vw, 3.5rem); margin: 1.4rem 0 0; }
+  h2 { font-size: 1.55rem; margin-bottom: .3rem; }
+  p { margin-top: .5rem; font-size: 1.1rem; line-height: 1.65; font-weight: 650; }
+  a { font-weight: 900; }
+  .key { font-weight: 400; font-size: 1.23rem; }
+  pre { overflow-x: auto; background: var(--ink); color: var(--paper); padding: 1rem; border-radius: 10px; }
+</style>

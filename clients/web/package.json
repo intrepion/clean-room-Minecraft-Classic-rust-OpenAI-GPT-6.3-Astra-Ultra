@@ -1,0 +1,34 @@
+{
+  "name": "windkiln-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "dev": "astro dev",
+    "build": "npm run build:wasm && npm run build:site",
+    "build:site": "astro build && node scripts/offline.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test:e2e": "playwright test",
+    "predev": "node scripts/notices.mjs",
+    "prebuild:site": "node scripts/notices.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource/lilita-one": "5.3.1",
+    "@lucide/astro": "1.93.0",
+    "astro": "7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "@types/pngjs": "6.0.5",
+    "pngjs": "7.0.0",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
+  }
+}

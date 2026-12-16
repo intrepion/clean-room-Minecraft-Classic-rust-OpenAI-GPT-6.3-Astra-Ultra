@@ -1,0 +1,99 @@
+syntax = "proto3";
+package windkiln.v1;
+
+// Every RPC except Claim requires a device bearer token. One host is a
+// private group. Invitations and roles apply to all worlds on that host.
+service Garden {
+  rpc Invite(InviteRequest) returns (Ticket);
+  rpc Revoke(RevokeRequest) returns (Done);
+  rpc Save(SaveRequest) returns (Saved);
+  rpc Load(LoadRequest) returns (Snapshot);
+  rpc Submit(Replay) returns (Score);
+  rpc Play(stream Command) returns (stream Update);
+  rpc Claim(ClaimRequest) returns (Session);
+}
+
+message ClaimRequest {
+  string invitation = 1;
+  string label = 2;
+}
+
+message Session {
+  string token = 1;
+  int64 user_id = 2;
+  int64 device_id = 3;
+  string role = 4;
+}
+
+// "device" pairs a new device to your identity. An owner may also invite
+// a visitor, builder or moderator. Moderators may invite visitors/builders.
+message InviteRequest { string role = 1; }
+message Ticket { string invitation = 1; }
+message RevokeRequest { int64 device_id = 1; }
+message Done {}
+
+message SaveRequest {
+  string world_id = 1;
+  int64 base_revision = 2;
+  // WKIL v1 portable file. Only send after explicit opt-in.
+  bytes data = 3;
+}
+
+message Saved {
+  string world_id = 1;
+  int64 revision = 2;
+  bool forked = 3;
+}
+
+message LoadRequest {
+  string world_id = 1;
+  // Zero requests the latest committed revision.
+  int64 revision = 2;
+}
+
+message Snapshot {
+  string world_id = 1;
+  int64 revision = 2;
+  bytes data = 3;
+}
+
+message Replay {
+  // "mill-v1" starts on the fresh seed 42 map. First repair wins.
+  string challenge = 1;
+  // Per tick: signed forward and right (-127..127), little-endian signed
+  // yaw and pitch in 1/4096 rad, flags (jump, descend, sprint, fly, place).
+  bytes frames = 2;
+}
+
+message Score {
+  uint32 elapsed_ticks = 1;
+  uint32 personal_best = 2;
+  uint32 group_best = 3;
+}
+
+// First message names a world and the last durable revision. Subsequent
+// messages carry one tick of quantized input or a request to undo an edit.
+message Command {
+  string world_id = 1;
+  int64 revision = 2;
+  // As Replay.frames, also bit 5 remove and bit 6 respawn. Exactly one frame.
+  bytes frame = 3;
+  uint32 selected = 4;
+  int64 undo_revision = 5;
+}
+
+message Update {
+  string world_id = 1;
+  int64 revision = 2;
+  int64 device_id = 3;
+  // "join", "move", "edit", "leave".
+  string kind = 4;
+  // A join includes the latest file unless the client's revision is current.
+  bytes data = 5;
+  int32 x = 6;
+  int32 y = 7;
+  int32 z = 8;
+  uint32 block = 9;
+  // Player feet in units of 1/4096 block, then yaw and pitch in 1/4096 rad.
+  repeated sint32 pose = 10;
+}

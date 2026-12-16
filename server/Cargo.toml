@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "windkiln-server"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+windkiln-engine = { path = "../crates/engine" }
+axum = { version = "0.8", features = ["http2"] }
+connectrpc = { version = "0.10", default-features = false, features = ["axum", "json", "websocket"] }
+buffa = { version = "0.9", features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.44", features = ["bundled"] }
+tokio = { version = "1", features = ["macros","rt-multi-thread","net","sync","time"] }
+tokio-stream = "0.1"
+tower-http = {version="0.6", features=["cors"]}
+getrandom = "0.4"
+sha2 = "0.11"
+hex = "0.4"
+
+[build-dependencies]
+connectrpc-build = "0.10"
+
+[dev-dependencies]
+connectrpc = { version = "0.10", default-features = false, features = ["client"] }
+tempfile = "3"

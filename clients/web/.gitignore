@@ -1,0 +1,7 @@
+node_modules/
+.astro/
+dist/
+public/game/
+playwright-report/
+test-results/
+public/notices.txt

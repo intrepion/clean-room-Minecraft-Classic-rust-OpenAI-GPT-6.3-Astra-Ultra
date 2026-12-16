@@ -1,0 +1,55 @@
+---
+import Cloud from '@lucide/astro/icons/cloud';
+import Upload from '@lucide/astro/icons/cloud-upload';
+import Download from '@lucide/astro/icons/cloud-download';
+import X from '@lucide/astro/icons/x';
+---
+<dialog id="sync" aria-labelledby="sync-title">
+  <button class="close" data-close aria-label="Close"><X/></button>
+  <h2 id="sync-title"><Cloud/>World sync</h2>
+  <form id="sync-login" autocomplete="off">
+    <p>Connect to a trusted Windkiln server for this tab. Your world stays on this device until you choose to upload it.</p>
+    <label>Server address<input id="sync-address" type="url" required placeholder="https://garden.example" /></label>
+    <label>One-time invitation<input id="sync-ticket" type="password" autocomplete="off" required maxlength="64" pattern="[a-f0-9]{64}" /></label>
+    <button class="key primary" type="submit">Connect</button>
+  </form>
+  <section id="sync-online" hidden>
+    <p id="sync-server"></p>
+    <label>World ID<input id="sync-id" required maxlength="80" value="garden" pattern="[a-zA-Z0-9_\-]+" /></label>
+    <p>Everyone in this group can open uploaded worlds. Conflicting versions are saved separately. Opening a copy keeps your original.</p>
+    <div class="sync-actions">
+      <button class="key primary" id="sync-upload"><Upload/>Upload world</button>
+      <button class="key" id="sync-download"><Download/>Open a copy</button>
+    </div>
+    <details id="sync-invites">
+      <summary>Pair another device or invite someone</summary>
+      <label>Access to all worlds
+        <select id="sync-role">
+          <option value="device">My other device · same permissions</option>
+          <option value="visitor">Visitor · can view</option>
+          <option value="builder">Builder · can edit</option>
+          <option value="moderator">Moderator · can manage builders</option>
+        </select>
+      </label>
+      <button id="sync-invite">Create one-time invitation</button>
+      <input id="sync-code" readonly hidden aria-label="Invitation code" />
+    </details>
+    <button id="sync-disconnect">Disconnect this device</button>
+  </section>
+  <p id="sync-status" role="status" aria-live="polite"></p>
+</dialog>
+<style>
+  input, select {
+    color: inherit; font: inherit; display: block; width: 100%;
+    padding: .55rem .7rem; border-radius: 10px; border: 2px solid var(--edge);
+    background: #fffdf1; margin: .35rem 0 1rem;
+  }
+  p { overflow-wrap: anywhere; }
+  summary, #sync-invite, #sync-disconnect { cursor: pointer; color: var(--ocean); }
+  #sync-invite, #sync-disconnect { text-decoration: underline; }
+  .sync-actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+  .sync-actions button { flex: 1 1 auto; font-size: 1.2rem; }
+  details { margin: 1.2rem 0 .6rem; }
+  summary { margin-bottom: .8rem; }
+  #sync-status { font-weight: 850; margin-bottom: 0; }
+</style>

@@ -1,0 +1,40 @@
+---
+import Feather from '@lucide/astro/icons/feather';
+import Up from '@lucide/astro/icons/arrow-big-up';
+import Down from '@lucide/astro/icons/arrow-big-down';
+import Shovel from '@lucide/astro/icons/shovel';
+import Add from '@lucide/astro/icons/plus';
+---
+<div class="touch-pad">
+  <button id="stick" aria-label="Move"><span></span></button>
+  <div class="touch-actions">
+    <button id="ascend" aria-label="Jump or fly up"><Up/></button>
+    <button id="fly" aria-label="Toggle flight"><Feather/></button>
+    <button id="remove" aria-label="Remove block" data-action><Shovel/></button>
+    <button id="place" aria-label="Place block" data-action><Add/></button>
+    <button id="descend" aria-label="Fly down"><Down/></button>
+  </div>
+</div>
+<style>
+  :global(body:not(.touch)) .touch-pad { display: none; }
+  .touch-pad {
+    position: absolute; inset: auto max(1rem, env(safe-area-inset-right)) max(14vh, 6.5rem) max(1rem, env(safe-area-inset-left));
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .touch-pad button {
+    background: #173746a6; border: 2px solid #fffcea9c; color: var(--paper); border-radius: 50%;
+    display: grid; place-items: center; touch-action: none; -webkit-touch-callout: none;
+  }
+  #stick { width: min(32vw, 8.8rem); aspect-ratio: 1; }
+  #stick span { border: 2px solid white; background: #fffad87d; width: 45%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; }
+  .touch-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .touch-actions button { width: clamp(46px, 7vh, 62px); aspect-ratio: 1; }
+  #place { color: #f0fff8; background: #187568d9; }
+  #descend { grid-column: 2; }
+  .touch-actions button:active, #place:active, #fly[aria-pressed=true] { color: var(--ink); background: #7ae2c9; }
+  @media (orientation:landscape) and (max-height:560px) {
+    .touch-pad { bottom: 5.4rem; }
+    #stick { width: 29vh; }
+    .touch-actions button { width: 44px; }
+  }
+</style>

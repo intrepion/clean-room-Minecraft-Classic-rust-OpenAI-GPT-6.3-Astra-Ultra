@@ -1,0 +1,48 @@
+---
+import Volume from '@lucide/astro/icons/volume-2';
+import Mute from '@lucide/astro/icons/volume-x';
+import Expand from '@lucide/astro/icons/maximize';
+import Shrink from '@lucide/astro/icons/minimize';
+import Settings from '@lucide/astro/icons/settings';
+import X from '@lucide/astro/icons/x';
+---
+<aside class="tools" aria-label="Game controls">
+  <button id="sound" class="key icon" title="Mute" aria-label="Mute"><Volume/><Mute/></button>
+  <button class="key icon" data-open="settings" title="Settings" aria-label="Settings"><Settings/></button>
+  <button id="fullscreen" class="key icon" title="Fullscreen" aria-label="Fullscreen"><Expand/><Shrink/></button>
+</aside>
+<dialog id="settings" aria-labelledby="settings-title">
+  <button class="close" aria-label="Close" data-close><X/></button>
+  <h2 id="settings-title"><Settings/>Settings</h2>
+  <label><span>Look sensitivity</span><input id="sensitivity" type="range" min="25" max="250" step="5" value="100"/><output id="percent">100%</output></label>
+  <label>Invert vertical look<input type="checkbox" id="invert"/></label>
+  <label>Sound effects<input type="checkbox" id="effects" checked/></label>
+  <label>Show coordinates<input type="checkbox" id="coordinates"/></label>
+  <label>Touch controls<select id="touch">
+    <option value="auto">Automatic</option><option value="on">Always on</option><option value="off">Off</option>
+  </select></label>
+  <p id="renderer"></p>
+</dialog>
+<style>
+  .tools {
+    position: fixed; right: max(1.9rem, env(safe-area-inset-right)); top: max(1.75rem, env(safe-area-inset-top));
+    display: flex; gap: .95rem;
+  }
+  #sound[aria-label="Mute"] svg + svg,
+  #sound[aria-label="Unmute"] svg:first-child,
+  :fullscreen #fullscreen svg:first-child,
+  :root:not(:fullscreen) #fullscreen svg + svg { display: none; }
+  #settings label {
+    display: flex; align-items: center; justify-content: space-between; gap: .7em;
+    min-height: 3.5rem; border-top: 2px solid #eedbae;
+  }
+  input { accent-color: var(--ocean); margin: 0; }
+  input[type=range] { width: 33%; margin-left: auto; }
+  output { width: 3.2em; text-align: right; }
+  input[type=checkbox] { width: 1.5em; height: 1.5em; }
+  select { font: inherit; color: inherit; border: 2px solid var(--ink); border-radius: 8px; padding: .3em; background: #fffcf1; }
+  #renderer { margin-bottom: 0; font-size: .85em; opacity: .8; }
+  @media (max-width: 700px), (max-height: 560px) {
+    .tools { right: max(1rem, env(safe-area-inset-right)); top: max(.8rem, env(safe-area-inset-top)); gap: .7rem; }
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+import Earth from '@lucide/astro/icons/earth';
+import X from '@lucide/astro/icons/x';
+import Plus from '@lucide/astro/icons/plus';
+import Dice from '@lucide/astro/icons/dices';
+import Upload from "@lucide/astro/icons/upload";
+---
+<dialog id="library" aria-labelledby="worlds-title">
+  <button class="close" aria-label="Close" data-close><X/></button>
+  <h2 id="worlds-title"><Earth/>My worlds</h2>
+  <div id="saves"></div>
+  <p id="import-error" role="alert" hidden></p>
+  <div class="world-actions">
+    <button class="key primary" data-open="new-world"><Plus/>New world</button>
+    <button class="key" id="import"><Upload/>Import file</button>
+    <input type="file" id="file" accept=".wkiln" hidden/>
+  </div>
+</dialog>
+<dialog id="new-world" aria-labelledby="new-title">
+  <button class="close" aria-label="Close" data-close><X/></button>
+  <h2 id="new-title"><Earth/>New world</h2>
+  <form id="create">
+    <label>World name<input required id="name" maxlength="35" value="Garden Isles" pattern=".*\S.*" /></label>
+    <label for="seed">World seed</label>
+    <div class="seed">
+      <input required id="seed" type="number" min="0" max="4294967295" value="42"/>
+      <button type="button" id="shuffle" aria-label="Random seed" title="Random seed"><Dice/></button>
+    </div>
+    <button class="key primary" type="submit"><Plus/>Create world</button>
+  </form>
+</dialog>
+<style>
+  form { display: grid; }
+  input { padding: .6rem .8rem; border: 2px solid var(--edge); border-radius: 10px; background: #fffdf1; width: 100%; display: block; margin: .4rem 0 1.35rem; }
+  .seed { display: flex; align-items: baseline; gap: 1rem; }
+  #shuffle { align-self: center; margin-bottom: 1rem; }
+  .world-actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+  .world-actions button { flex: 1 1 auto; }
+</style>

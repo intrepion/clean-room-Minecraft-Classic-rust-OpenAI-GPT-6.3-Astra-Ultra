@@ -1,0 +1,18 @@
+---
+import '../styles/interface.css';
+const { title = 'Windkiln', game = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <meta name="theme-color" content="#183a45"/>
+    <meta name="description" content="Build the world. Shape the wind. Explore a garden in the sky, build with blocks and bring the windmill to life."/>
+    <link rel="icon" href={import.meta.env.BASE_URL + 'mill.svg'} type="image/svg+xml"/>
+    <title>{title}</title>
+  </head>
+  <body class:list={{ game }}>
+    <slot/>
+  </body>
+</html>

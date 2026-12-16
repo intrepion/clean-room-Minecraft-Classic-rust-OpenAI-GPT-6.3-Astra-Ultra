@@ -1,0 +1,51 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+<h1 aria-label="Windkiln">
+  <svg viewBox="0 0 610 218" role="img" aria-label="Windkiln">
+    <defs>
+      <path id="letters" fill-rule="evenodd" d="
+        M17 94 H43 L50 157 L61 102 H82 L93 157 L99 94 H125 L109 194 H81 L71 148 L62 194 H33 Z
+        M133 94 H158 V194 H133 Z
+        M169 94 H193 L215 142 V94 H239 V194 H215 L193 146 V194 H169 Z
+        M250 94 H301 L318 112 V177 L301 194 H250 Z M275 115 V173 H287 L293 167 V121 L287 115 Z
+        M329 94 H354 V132 L373 94 H401 L374 141 L401 194 H371 L354 153 V194 H329 Z
+        M407 94 H432 V194 H407 Z
+        M443 94 H468 V172 H498 V194 H443 Z
+        M506 94 H530 L552 142 V94 H576 V194 H552 L530 146 V194 H506 Z" />
+      <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+        <stop stop-color="#fff"/><stop offset=".58" stop-color="#fffbe0"/>
+        <stop offset=".59" stop-color="#ffefc5"/><stop offset="1" stop-color="#ffdfa3"/>
+      </linearGradient>
+      <g id="breeze" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round">
+        <path d="M244 49 H155 c-26 0-26 -28-8-28 10 0 11 8 11 9"/>
+        <path d="M230 66 H92 M210 32 H186"/>
+      </g>
+    </defs>
+    <g transform="translate(8 0)" stroke-linejoin="round">
+      <g class="gusts" style="color:#fffbdc">
+        <use href="#breeze"/>
+        <use href="#breeze" transform="translate(592 0) scale(-1 1)"/>
+      </g>
+      <image href={base + 'mill.svg'} x="239" y="-1" width="114" height="114" class="mill"/>
+      <g stroke="#233b46" stroke-width="13">
+        <use href="#letters" y="13"/><use href="#letters" y="6"/><use href="#letters"/>
+      </g>
+      <g stroke="#80523b" stroke-width="3">
+        <use href="#letters" y="10" fill="#965934"/>
+        <use href="#letters" y="6" fill="#cd884c"/>
+        <use href="#letters" y="3" fill="#f3b76a"/>
+      </g>
+      <use href="#letters" fill="url(#cream)" stroke="#fffbdf" stroke-width="1.5"/>
+      <path d="M22 98 H39 M104 98H120 M137 98H154 M173 98H190 M254 98H299 M333 98H350 M411 98H428 M447 98H464 M510 98H527 M556 98H572"
+        stroke="white" stroke-width="4"/>
+    </g>
+  </svg>
+</h1>
+<style>
+  h1 { width: 100%; margin: 0; line-height: 0; filter: drop-shadow(0 6px 0 #24445235); }
+  svg { width: 100%; overflow: visible; }
+  .mill { transform-box: fill-box; transform-origin: 50% 50%; animation: turn 30s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .mill { animation: none; } }
+</style>

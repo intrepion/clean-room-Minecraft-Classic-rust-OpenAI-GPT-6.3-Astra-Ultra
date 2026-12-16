@@ -1,0 +1,59 @@
+---
+import Page from './Page.astro';
+import Worlds from './Worlds.astro';
+import Tools from './Tools.astro';
+import PlayScreen from "./Play.astro";
+import Wordmark from './Wordmark.astro';
+import Play from '@lucide/astro/icons/play';
+import Book from '@lucide/astro/icons/book-open';
+import Earth from '@lucide/astro/icons/earth';
+import Info from '@lucide/astro/icons/info';
+import Check from "@lucide/astro/icons/circle-check";
+import Gauge from '@lucide/astro/icons/gauge';
+import X from '@lucide/astro/icons/x';
+import '../styles/game.css';
+const base = import.meta.env.BASE_URL;
+const controls = [
+  ['W A S D', 'Move'], ['Mouse', 'Look around'],
+  ['Left click', 'Remove block'], ['Right click', 'Place block'],
+  ['Middle click', 'Pick block'], ['1 – 9', 'Select slot'],
+  ['B', 'Browse blocks'], ['F', 'Toggle flight'], ['Space', 'Jump or fly up'],
+  ['Shift', 'Sprint or fly down'], ['Z / Y', 'Undo / redo'], ['R', 'Respawn'], ['Esc', 'Pause'],
+];
+---
+<Page game>
+  <canvas id="world" aria-label="Windkiln game world" tabindex="-1"></canvas>
+  <main id="title">
+    <div class="menu">
+      <Wordmark/>
+      <p class="tagline">Build the world. Shape the wind.</p>
+      <div class="actions">
+        <button class="key primary" id="start" disabled><Play fill="currentColor"/><span>Play</span></button>
+        <button class="key" id="worlds" data-open="library"><Earth/>My worlds</button>
+        <button class="key" data-open="help"><Book/>How to play</button>
+      </div>
+    </div>
+    <div id="offline" hidden><Check/>Offline ready</div>
+    <footer>
+      <a href={base + 'about/'}><Info/>About</a>
+      <a href={base + 'benchmarks/'}><Gauge/>Benchmarks</a>
+    </footer>
+  </main>
+  <p id="error" hidden role="alert">Unable to render the garden. Check WebGPU or WebGL2 support, then <a href="">try again</a>.</p>
+  <aside class="chip" id="replay" hidden><b>Replay</b><span id="progress"></span><code id="hash"></code><a href={base}>Exit</a></aside>
+  <PlayScreen/>
+  <Tools/>
+  <Worlds/>
+  <dialog id="help" aria-labelledby="help-title">
+    <button class="close" aria-label="Close" data-close><X/></button>
+    <h2 id="help-title"><Book/>How to play</h2>
+    <p>Cross the bridge to the windmill. Place a <b>Copper</b> block in the gap in the copper line to light the garden lamps.</p>
+    <p>Build anywhere. Connect a turbine to a lamp with copper blocks that touch face to face.</p>
+    <p class="touch-only">Drag the scene to look. Move with the left stick. Aim the crosshair, then tap a block action on the right.</p>
+    <dl class="controls">{controls.map(([keys, action]) => <div><dt>{action}</dt><dd><kbd>{keys}</kbd></dd></div>)}</dl>
+  </dialog>
+  <script>
+    import { setup } from '../game/main';
+    setup();
+  </script>
+</Page>

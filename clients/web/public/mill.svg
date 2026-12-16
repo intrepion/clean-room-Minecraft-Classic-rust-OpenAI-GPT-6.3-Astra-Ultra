@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" fill="none">
+  <g id="blade" stroke-linejoin="round" stroke="#243f4b" stroke-width="4.5">
+    <path d="M-3 1L-21-29L-4-45L7-3Z" fill="#2cbcaf"/>
+    <path d="M-21-29L-4-45L-1-34L-17-22Z" stroke="none" fill="#9eeed2"/>
+    <path d="M-3 1L-21-29L-4-45L7-3Z"/>
+  </g>
+  <use href="#blade" transform="rotate(90)"/>
+  <use href="#blade" transform="rotate(180)"/>
+  <use href="#blade" transform="rotate(270)"/>
+  <path d="M0-13L13 0L0 13L-13 0Z" fill="#ffbd53" stroke="#243f4b" stroke-width="4"/>
+  <path d="M0-7L6-1H-6Z" fill="#fff0b3"/>
+</svg>

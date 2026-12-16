@@ -1,0 +1,70 @@
+#play { position: fixed; inset: 0; pointer-events: none; }
+#play button { pointer-events: auto; }
+#play:not([hidden]) ~ .tools { display: none; }
+#aim {
+  width: 25px; height: 25px; filter: drop-shadow(0 1px 1px #162c37) drop-shadow(0 0 1px #162c37);
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+#aim::before, #aim::after {
+  content: ''; position: absolute; inset: 11px 0; border-radius: 1px; background: #fffef2;
+}
+#aim::after { transform: rotate(90deg); }
+.readout {
+  position: absolute; top: max(1rem, env(safe-area-inset-top)); left: max(1rem, env(safe-area-inset-left));
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+}
+.chip, #material, #note, .rack {
+  display: flex; align-items: center; justify-content: center; gap: .45em;
+  border-radius: 12px; background: #193844de; color: white; font-weight: 900; padding: .45em .85em;
+  box-shadow: 0 2px 0 #132c39a0; text-align: center;
+}
+.chip svg { width: 20px; height: 20px; color: #ffdc91; }
+#position { font-variant-numeric: tabular-nums; }
+#note, #belt { position: absolute; bottom: max(1.5rem, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); }
+#note { top: 12%; bottom: auto; width: max-content; max-width: 90%; font-size: 1.08rem; }
+#material { width: max-content; margin: 0 auto .65em; }
+.rack { padding: .4rem; gap: .4rem; }
+#hotbar { display: flex; gap: .3rem; }
+.rack button, .materials button {
+  border: 2px solid #fff7d759;
+  border-radius: 9px;
+  width: min(8.4vw, 62px);
+  aspect-ratio: 1;
+  background: #ffffff1a;
+  position: relative;
+}
+.rack button:hover, .materials button:hover { background: #7ce0d67a; }
+.rack button[aria-pressed=true], .materials button[aria-pressed=true] {
+  background: #ffe9a4; border-color: #fff7d7; color: var(--ink);
+  outline: 3px solid #f3a242;
+  transform: translateY(-3px);
+  box-shadow: 0 4px 0 #cc7d35;
+}
+.rack small { position: absolute; left: 3px; top: -1px; font-weight: 1000; }
+.voxel { width: 70%; margin: 10% auto 0; display: block; }
+#paused { text-align: center; max-width: min(400px, 92vw); }
+#paused h2 { display: block; margin: 0; }
+#paused .key { width: 100%; margin-top: .8rem; font-size: 1.2rem; }
+#paused .key svg { position: absolute; left: 1rem; }
+#paused p { margin: .5rem 0; overflow-wrap: anywhere; }
+#save-state { font-size: .85rem; }
+.materials { display: grid; grid-template-columns: repeat(4, 1fr); gap: min(1.8vw, .9em); }
+.materials button {
+  width: 100%; background: #f2dbad; border: 2px solid #d6b380;
+  font: 400 clamp(.84rem, 4vw, 1.05rem) Lilita, sans-serif;
+}
+.materials .voxel { width: 56%; margin: .25em auto; }
+@media (max-width: 850px), (max-height: 540px) {
+  .readout { gap: .45rem; }
+  .chip, #note, #material { font-size: .85rem; }
+  #belt { bottom: max(.6rem, env(safe-area-inset-bottom)); }
+  .rack small { display: none; }
+  .rack button { width: min(8.5vw, 44px); }
+  .rack, #hotbar { gap: .26rem; }
+  #note { top: 20%; }
+  .voxel { margin-top: 0; width: 83%; }
+}
+#replay { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); width: max-content; max-width: 98vw; flex-wrap: wrap; gap: 1em; }
+#replay a { color: #91efca; }
+#replay:not([hidden]) ~ .tools { display: none; }
+#error { z-index: 10; }

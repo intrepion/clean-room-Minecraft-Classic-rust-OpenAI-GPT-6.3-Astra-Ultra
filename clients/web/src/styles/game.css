@@ -1,0 +1,76 @@
+.game { height: 100dvh; overflow: hidden; user-select: none; }
+#world, #title { position: fixed; inset: 0; width: 100%; height: 100%; }
+#world { display: block; outline: none; touch-action: none; background: linear-gradient(#7dc9f4, #d3f6fc); }
+#title {
+  display: flex; align-items: center;
+  background: linear-gradient(0deg, #102f4475, transparent 18%);
+}
+.menu {
+  display: flex; flex-direction: column; align-items: center;
+  margin-left: 5vw;
+  width: min(42vw, 680px, 82vh);
+  padding-bottom: min(5vh, 50px);
+}
+.tagline {
+  font: 950 clamp(1rem, 1.7vw, 1.65rem)/1.35 Nunito, sans-serif;
+  color: var(--ink); margin: .5em 0 clamp(1.45rem, 5vh, 3.3rem);
+  text-shadow: 0 2px 0 #ffffff66;
+}
+.actions { width: min(68%, 330px); display: grid; gap: clamp(13px, 2vh, 22px); }
+.actions .key { font-size: clamp(1.28rem, min(2vw, 3.3vh), 2rem); padding: .55em .7em; }
+.actions .primary { font-size: clamp(1.6rem, min(2.6vw, 4vh), 2.45rem); }
+.actions svg { position: absolute; left: .95em; }
+#title footer {
+  display: flex; gap: 1.4rem; position: absolute; left: max(2rem, env(safe-area-inset-left)); bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+#title footer a {
+  display: flex; align-items: center; gap: .4em; color: white; text-shadow: 0 2px 3px #102f4480;
+  text-decoration: none; font-weight: 900;
+}
+#title footer a:hover { text-decoration: underline; }
+#title footer svg { width: 19px; height: 19px; filter: drop-shadow(0 2px 1px #102f4480); }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: .5em 1.5rem; font-size: .88rem; }
+.controls > div { display: flex; align-items: center; justify-content: space-between; }
+.controls dd { margin: 0; }
+kbd {
+  display: inline-block; background: #fffdf1; box-shadow: 0 2px #cea466; border: 1px solid #ddbb88;
+  font: 900 .95em Nunito, sans-serif; padding: .1em .45em; border-radius: 5px;
+}
+body:not(.touch) .touch-only { display: none !important; }
+@media (max-width: 950px) { .menu { width: 48vw; margin-left: 3vw; } .actions { width: min(85%, 275px); } }
+@media (max-width: 700px) and (orientation:portrait) {
+  .menu { width: min(94vw, 485px); padding-bottom: 0; margin: 0 auto; height: 100%; padding-top: max(3vh, 50px); }
+  .actions { margin-top: auto; margin-bottom: max(12vh, 70px); }
+  #title { background: linear-gradient(0deg, #102f4480, transparent 35%); }
+  #title footer { font-size: .9rem; width: 100%; left: 0; justify-content: center; }
+}
+@media (max-width: 560px) { .controls { grid-template-columns: 1fr; } }
+@media (max-height: 560px) {
+  .menu { width: min(48vw, 76vh); margin: 0 0 0 6vw; padding-bottom: 1.2rem; }
+  .menu .actions { width: min(86%, 250px); gap: .65rem; }
+  .menu .key { font-size: clamp(.9rem, 4vh, 1.22rem); padding: .4em .5em; --depth: 4px; }
+  .tagline { margin: .2em 0 .75em; font-size: 3.8vh; }
+  #title footer { font-size: .8rem; bottom: .6rem; }
+}
+#offline {
+  position: absolute; right: max(2rem, env(safe-area-inset-right)); bottom: max(1.5rem, env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: .4em;
+  font-size: .92rem; font-weight: 850; color: #fff; text-shadow: 0 2px 3px #102f44a8;
+}
+#offline svg { width: 1.2em; height: 1.2em; }
+@media (max-width: 700px) {
+  #title footer { justify-content: flex-start; font-size: .82rem; gap: .8rem; padding-left: 1rem; }
+  #offline { right: 1rem; font-size: .8rem; }
+}
+@media (max-height: 560px) { #offline { bottom: .6rem; } }
+@media (max-width: 330px) { #offline { display: none; } }
+#error {
+  position: absolute; width: min(90vw, 440px); bottom: 60px; left: 50%; margin: 0; transform: translateX(-50%);
+  background: var(--paper); padding: 1em; box-shadow: 0 5px var(--edge); border: 3px solid var(--edge); border-radius: 14px;
+}
+#saves { margin: 1rem 0 1.5rem; }
+#saves > div { display: flex; align-items: center; gap: .8rem; padding: .5rem 0; border-bottom: 2px solid #efd4a5; }
+#saves > div button:first-child { flex: 1; text-align: left; font: 400 1.35rem Lilita, sans-serif; overflow-wrap: anywhere; }
+#saves > div button:hover { color: var(--ocean); }
+#saves small { display: block; margin-top: .2rem; font: 800 .8rem Nunito, sans-serif; }
+.tagline { paint-order: stroke fill; -webkit-text-stroke: .19em #fff8de; text-shadow: 0 3px 0 #27333f40; }
