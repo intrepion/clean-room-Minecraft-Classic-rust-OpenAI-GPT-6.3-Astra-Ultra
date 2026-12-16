@@ -153,8 +153,10 @@ jobs:
           key: mobile-android
       - run: |
           rustup target add aarch64-linux-android x86_64-linux-android
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;28.2.13676358"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          test -x "$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+          test -d "$ANDROID_HOME/build-tools/36.0.0"
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
           cargo install --locked cargo-ndk --version 4.1.2
       - run: clients/android/build.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
