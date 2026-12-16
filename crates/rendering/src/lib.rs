@@ -1,6 +1,7 @@
 //! Windkiln's shared renderer. The embedding application owns its window and event loop.
 mod geometry;
-pub use geometry::{Face, mesh_voxels};
+pub use geometry::{Face, append_peer, mesh_voxels};
+pub use tiles::atlas;
 mod tiles;
 use bytemuck::{Pod, Zeroable};
 use glam::{Mat4, Vec3, Vec4};
@@ -94,6 +95,7 @@ pub struct Renderer<'a> {
     terrain: Option<(u64, wgpu::Buffer, u32)>,
     mills: Vec<Vec3>,
     moving: Vec<Face>,
+    peers: Vec<[f32; 5]>,
     backend: String,
     lost: Arc<AtomicBool>,
 }
@@ -264,6 +266,7 @@ impl<'a> Renderer<'a> {
             terrain: None,
             mills: Vec::new(),
             moving: Vec::new(),
+            peers: Vec::new(),
             backend,
             lost,
         })
@@ -292,6 +295,13 @@ impl<'a> Renderer<'a> {
     /// Call when replacing a game with a different save at the same revision.
     pub fn invalidate(&mut self) {
         self.terrain = None;
+    }
+
+    /// Replace remote couriers. Each pose is feet XYZ, yaw and pitch in radians.
+    /// Passing an empty slice clears the session on disconnect.
+    pub fn set_peers(&mut self, peers: &[[f32; 5]]) {
+        self.peers.clear();
+        self.peers.extend(peers.iter().take(16));
     }
 
     pub fn draw(
@@ -349,6 +359,11 @@ impl<'a> Renderer<'a> {
         }
         self.moving.clear();
         geometry::rotors(&mut self.moving, &self.mills, time);
+        if !preview {
+            for &pose in &self.peers {
+                append_peer(&mut self.moving, pose, time);
+            }
+        }
         self.moving.extend_from_slice(hud);
         if let Some(Bitmap {
             origin: [x, y],

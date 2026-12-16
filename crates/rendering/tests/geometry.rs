@@ -61,3 +61,84 @@ fn a_grass_cube_has_different_top_side_and_bottom_paint() {
     assert_ne!(tile(1, 1.), tile(0, 1.));
     assert_ne!(tile(1, 0.), tile(0, 1.));
 }
+
+#[test]
+fn player_models_stand_on_their_feet_and_turn_to_face_their_look_direction() {
+    use std::f32::consts::FRAC_PI_2;
+    use windkiln_rendering::append_peer;
+    let mut north = vec![];
+    let mut east = vec![];
+    append_peer(&mut north, [2., 5., 3., 0., 0.], 0.);
+    append_peer(&mut east, [2., 5., 3., FRAC_PI_2, 0.], 0.);
+    assert!(!north.is_empty());
+    assert_eq!(north.len(), east.len());
+    let sole = north
+        .iter()
+        .map(|f| f.center[1])
+        .fold(f32::INFINITY, f32::min);
+    assert!((sole - 5.).abs() < 1e-5);
+    for (original, rotated) in north.iter().zip(east) {
+        let [x, y, z] = original.center;
+        let [a, b, c] = rotated.center;
+        assert!((a - 2. + z - 3.).abs() < 1e-5);
+        assert_eq!(y, b);
+        assert!((c - 3. - x + 2.).abs() < 1e-5);
+    }
+}
+
+#[test]
+fn the_atlas_supplies_unique_icons_and_only_cutouts_have_holes() {
+    use windkiln_engine::{BLOSSOM, FLOWER, GLASS, GRASS};
+    let atlas = windkiln_rendering::atlas();
+    let (tiles, remainder) = atlas.as_chunks::<{ 16 * 16 * 4 }>();
+    assert!(remainder.is_empty());
+    let mut seen = std::collections::HashSet::new();
+    for id in GRASS..=BLOSSOM {
+        let pixels = &tiles[usize::from(id)];
+        assert!(seen.insert(pixels), "duplicate paint for block {id}");
+        assert!(pixels.as_chunks::<4>().0.iter().any(|p| p[3] == 255));
+        assert_eq!(
+            pixels.as_chunks::<4>().0.iter().any(|p| p[3] == 0),
+            matches!(id, GLASS | FLOWER)
+        );
+    }
+}
+
+#[test]
+fn icons_and_panels_agree_on_pixel_coordinates_at_non_square_aspect_ratios() {
+    use windkiln_rendering::Face;
+    let bounds = [24., 35., 90., 44.];
+    let panel = Face::rect(bounds, [12, 55, 120, 128]);
+    let icon = Face::icon(bounds, 5);
+    assert_eq!(panel.center, [69., 57., 0.]);
+    assert_eq!(panel.u, [90., 0., 0.]);
+    assert_eq!(panel.v, [0., 44., 0.]);
+    assert_eq!(panel.light, [12., 55., 120., 128.].map(|v| v / 255.));
+    assert_eq!(icon.center, panel.center);
+    assert_ne!(icon.material, panel.material);
+    assert_eq!(icon.light, [1.; 4]);
+}
+
+#[test]
+fn looking_up_changes_the_hood_without_moving_the_boots() {
+    let mesh = |pitch| {
+        let mut faces = Vec::new();
+        windkiln_rendering::append_peer(&mut faces, [0., 0., 0., 0., pitch], 0.);
+        faces
+    };
+    let level = mesh(0.);
+    let up = mesh(0.6);
+    assert!(
+        level
+            .iter()
+            .zip(&up)
+            .any(|(a, b)| a.center[1] > 1.3 && a.center != b.center)
+    );
+    assert!(
+        level
+            .iter()
+            .zip(&up)
+            .all(|(a, b)| a.center[1] > 0.5 || a.center == b.center)
+    );
+    assert!(mesh(f32::NAN).is_empty());
+}

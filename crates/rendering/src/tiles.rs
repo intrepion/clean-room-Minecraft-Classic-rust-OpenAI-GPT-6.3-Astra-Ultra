@@ -10,7 +10,11 @@ pub const HERBS: u8 = 21;
 pub const SAIL: u8 = 22;
 pub const CLOUD: u8 = 23;
 pub const DAISY: u8 = 24;
-pub const TILE_COUNT: u32 = 25;
+pub const CAP: u8 = 25;
+pub const LENSES: u8 = 26;
+pub const BOOTS: u8 = 27;
+pub const SCARF: u8 = 28;
+pub const TILE_COUNT: u32 = 29;
 
 pub fn hash(mut n: u32) -> u32 {
     n ^= n >> 16;
@@ -19,6 +23,8 @@ pub fn hash(mut n: u32) -> u32 {
     n.wrapping_mul(0x735a2d97)
 }
 
+/// Original 16×16 RGBA8 tiles packed vertically, indexed by material ID.
+/// The first rows match the block IDs used for inventory icons.
 pub fn atlas() -> Vec<u8> {
     (0..TILE_COUNT * 256)
         .flat_map(|i| texel((i / 256) as u8, (i % 16) as i32, (i / 16 % 16) as i32))
@@ -183,6 +189,21 @@ fn texel(id: u8, x: i32, y: i32) -> [u8; 4] {
                 0xfff5cf
             }
         }
+        CAP if y < 2 => 0x126478,
+        CAP => 0x13adac,
+        LENSES => {
+            let edge = (x % 8 - 3).abs().max((y - 8).abs());
+            match edge {
+                0..=2 if y == 9 && x % 8 == 2 => 0xffffff,
+                0..=2 => 0x203945,
+                3 => 0xffb444,
+                _ if (4..=11).contains(&y) => 0x215661,
+                _ => 0x13adac,
+            }
+        }
+        BOOTS => 0x253a50,
+        SCARF if y < 3 => 0xffaa2f,
+        SCARF => 0xff6347,
         CLOUD => {
             jitter = 0;
             0xfff9ed

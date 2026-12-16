@@ -233,3 +233,48 @@ pub(crate) fn rotors(faces: &mut Vec<Face>, mills: &[Vec3], time: f32) {
         ));
     }
 }
+
+/// Append one sky courier. Feet are at the simulation position and the
+/// goggled hood follows the player's gaze independently of the coat.
+pub fn append_peer(faces: &mut Vec<Face>, pose: [f32; 5], time: f32) {
+    use glam::Quat;
+    if !pose.iter().all(|v| v.is_finite()) {
+        return;
+    }
+    let [x, y, z, yaw, pitch] = pose;
+    let feet = Vec3::new(x, y, z);
+    let turn = Quat::from_rotation_y(-yaw);
+    let mut part = |at: [f32; 3], size: [f32; 3], angle: f32, paint: u8| {
+        let center = feet + turn * Vec3::from(at);
+        let size = Vec3::from(size);
+        let orientation = turn * Quat::from_rotation_x(angle);
+        for (u, v) in AXES {
+            let normal = u.cross(v);
+            let material = if normal == IVec3::NEG_Z && paint == LENSES {
+                LENSES
+            } else if paint == LENSES {
+                CAP
+            } else {
+                paint
+            };
+            let n = orientation * normal.as_vec3();
+            faces.push(Face::quad(
+                center + orientation * (normal.as_vec3() * size * 0.5),
+                orientation * (u.as_vec3() * size),
+                orientation * (v.as_vec3() * size),
+                material,
+                0.92 + 0.14 * n.y - 0.09 * n.x,
+            ));
+        }
+    };
+    for side in [-1., 1.] {
+        part([0.13 * side, 0.24, 0.], [0.22, 0.48, 0.31], 0., BOOTS);
+        part([0.34 * side, 0.83, 0.], [0.17, 0.48, 0.27], 0., CAP);
+        part([0.34 * side, 0.54, 0.], [0.17, 0.13, 0.27], 0., BOOTS);
+    }
+    part([0., 0.77, 0.], [0.5, 0.69, 0.4], 0., CAP);
+    part([0., 1.13, 0.], [0.55, 0.16, 0.49], 0., SCARF);
+    let flutter = (time * 3.7 + x).sin() * 0.15;
+    part([0.13, 1.13, 0.47], [0.18, 0.08, 0.55], flutter, SCARF);
+    part([0., 1.5, 0.], [0.6, 0.58, 0.56], pitch, LENSES);
+}
