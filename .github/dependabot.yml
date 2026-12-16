@@ -7,3 +7,10 @@ updates:
     groups:
       workflow-tools:
         update-types: [minor, patch]
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      rust:
+        update-types: [minor, patch]

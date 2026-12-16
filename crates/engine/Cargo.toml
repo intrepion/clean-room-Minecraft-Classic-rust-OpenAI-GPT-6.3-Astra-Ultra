@@ -1,0 +1,10 @@
+[package]
+name = "windkiln-engine"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Fixed-step simulation and portable saves for Windkiln"
+
+[[bin]]
+name = "windkiln-replay"
+path = "src/replay.rs"

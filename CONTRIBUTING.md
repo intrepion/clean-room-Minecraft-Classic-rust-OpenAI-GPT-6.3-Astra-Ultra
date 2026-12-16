@@ -21,3 +21,16 @@ Include before and after evidence, applicable decision records, recovery instruc
 | M8 · 0.9–1.0 | Device budgets, release qualification and signed distribution |
 
 Release candidates require versioned binaries, checksums, a dependency inventory, benchmark provenance, compatible save versions and documented limitations. Keep store publishing and commercial hosting separate.
+
+## Repeat a garden run
+
+Install rustup. Cargo reads the pinned stable compiler from rust-toolchain.toml.
+
+```sh
+cargo test -p windkiln-engine --locked
+cargo run --release --locked -p windkiln-engine --bin windkiln-replay -- --seed 42 --ticks 600 --expect b9cdc4ad853cd39b
+```
+
+The recording flies to a missing link, places copper, undoes the edit and restores it. A changed digest needs a compatibility explanation. A snapshot records 64³ voxels in X/Z/Y order, tick, fixed-point motion, selection and bounded undo history. WKIL v1 uses little-endian numbers, length-bounded runs and an FNV-1a checksum for damage detection. Treat saves as untrusted regardless of checksum.
+
+For local coverage install cargo-llvm-cov 0.9.4 and run `rustup toolchain install nightly-2026-12-16 --profile minimal --component llvm-tools-preview` followed by `tools/verify-coverage.sh engine Cargo.toml -p windkiln-engine`. Inspect target/coverage and ratchet the numerator and denominator in tools/coverage for sustained gains. The base-branch guard rejects lower or missing baselines.

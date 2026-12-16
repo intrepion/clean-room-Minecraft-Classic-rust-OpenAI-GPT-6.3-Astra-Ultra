@@ -1,0 +1,7 @@
+[workspace]
+resolver = "3"
+members = ["crates/engine"]
+exclude = ["clients/desktop/*"]
+
+[profile.release]
+strip = "debuginfo"

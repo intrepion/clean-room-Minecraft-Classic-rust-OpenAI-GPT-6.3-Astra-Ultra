@@ -8,6 +8,8 @@ An original first-person creative sandbox about connecting wind-powered machines
 
 ## Project status
 
+Run `cargo run --release --locked -p windkiln-engine --bin windkiln-replay` to play back the first windmill solution headlessly.
+
 In development. The [decision records](docs/decisions/README.md) describe the agreed design. Open issues track work still to be delivered. Performance targets are provisional until measured with the same workloads on identified machines.
 
 ## License
