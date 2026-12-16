@@ -1,0 +1,27 @@
+name: Windkiln
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Windkiln:
+    type: application
+    platform: iOS
+    sources: [Sources, Logic]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.intrepion.windkiln
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown
+        SWIFT_OBJC_BRIDGING_HEADER: $(SRCROOT)/../../crates/mobile/include/windkiln.h
+        LIBRARY_SEARCH_PATHS: $(inherited) "$(SRCROOT)/lib/$(PLATFORM_NAME)"
+        OTHER_LDFLAGS: $(inherited) -lwindkiln_mobile -lc++ -lz -liconv -framework Metal -framework QuartzCore -framework CoreGraphics -framework CoreVideo -framework IOSurface -framework Security
+schemes:
+  Windkiln:
+    build:
+      targets:
+        Windkiln: all

@@ -56,6 +56,7 @@ jobs:
         run: |
           tools/verify-coverage.sh engine Cargo.toml -p windkiln-engine
           tools/verify-coverage.sh bench benchmarks/orchestrator/Cargo.toml
+          tools/verify-coverage.sh mobile crates/mobile/Cargo.toml --test client
           tools/verify-coverage.sh desktop clients/desktop/runtime/Cargo.toml
       - if: matrix.group == 'rendering'
         run: tools/verify-coverage.sh rendering Cargo.toml -p windkiln-rendering
@@ -76,6 +77,7 @@ jobs:
         with:
           persist-credentials: false
       - run: |
+          cargo test --locked --release --manifest-path benchmarks/terrain/Cargo.toml
           cargo test --locked --manifest-path benchmarks/orchestrator/Cargo.toml
           cargo build --locked --release --manifest-path benchmarks/orchestrator/Cargo.toml
           cargo build --locked --release -p windkiln-engine
@@ -115,6 +117,51 @@ jobs:
           for client in raw-wgpu no-ui; do
             cargo build --manifest-path clients/desktop/$client/Cargo.toml --locked
           done
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup target add aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: crates/mobile
+          key: mobile-apple
+      - run: brew install xcodegen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+      - run: clients/ios/build.sh
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: 9.9.4
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: crates/mobile
+          key: mobile-android
+      - run: |
+          rustup target add aarch64-linux-android x86_64-linux-android
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;28.2.13676358"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          cargo install --locked cargo-ndk --version 4.1.2
+      - run: clients/android/build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-debug
+          path: clients/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -183,7 +230,7 @@ jobs:
     name: Windkiln verification
     runs-on: ubuntu-latest
     if: always()
-    needs: [contracts, replay, coverage, smoke-benchmark, desktop, web]
+    needs: [contracts, replay, coverage, smoke-benchmark, desktop, web, ios, android]
     steps:
       - env:
           JOBS: ${{ toJSON(needs) }}
