@@ -194,3 +194,32 @@ fn the_history_limit_keeps_the_most_recent_edits() {
     });
     assert!(copy.last_edit().is_none());
 }
+
+#[test]
+fn the_last_palette_material_can_be_placed_and_only_valid_materials_survive() {
+    let mut game = Game::new(42);
+    assert!(game.set_block(8, 60, 10, BLOSSOM));
+    assert!(!game.set_block(8, 60, 10, BLOSSOM + 1));
+    assert_eq!(game.block(8, 60, 10), BLOSSOM);
+}
+
+#[test]
+fn wind_crosses_every_face_and_stops_at_a_removed_conductor() {
+    let mut game = Game::new(42);
+    assert!(game.set_block(8, 56, 10, TURBINE));
+    for (x, y, z) in [
+        (1, 0, 0),
+        (-1, 0, 0),
+        (0, 1, 0),
+        (0, -1, 0),
+        (0, 0, 1),
+        (0, 0, -1),
+    ] {
+        let lamp = (8 + 2 * x, 56 + 2 * y, 10 + 2 * z);
+        assert!(game.set_block(lamp.0, lamp.1, lamp.2, LAMP));
+        assert!(game.set_block(8 + x, 56 + y, 10 + z, COPPER));
+        assert!(game.powered(lamp.0, lamp.1, lamp.2));
+        assert!(game.set_block(8 + x, 56 + y, 10 + z, AIR));
+        assert!(!game.powered(lamp.0, lamp.1, lamp.2));
+    }
+}

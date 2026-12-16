@@ -1,0 +1,39 @@
+# Measurements
+
+## First process comparison
+
+On 16 December 2026, ten fresh uninstrumented release processes on a Linux ARM64 Apple M1 Pro with 32 GiB of RAM ran 60,000 ticks each. Rust 1.100.1 built the dependency-free engine at `cc0e771`. Each process constructed seed 42, flew the same recorded route and exited after printing `9d90a2e952a46e33`. One initial run was discarded for warm-up.
+
+| Process measurement | Median | Median absolute deviation |
+|---|---:|---:|
+| Wall time | 39.158 ms | 0.120 ms |
+| CPU time | 38.154 ms | 0.065 ms |
+| Peak resident memory | 2,162,688 B | 16,384 B |
+
+The executable occupied 541,688 bytes. [Raw observations](../../benchmarks/results/arm64-linux-replay.json). This shared workstation sample includes launch, terrain generation and hashing. It is a headless smoke run. GPU frame performance and production server capacity remain unmeasured.
+
+## Reproduce
+
+Use an unmodified release profile. Do not run coverage, tracing, sanitizers, application profiling or overlays in these binaries. Keep CI artifacts separate from measurements on controlled hardware.
+
+```sh
+cargo build --locked --release -p windkiln-engine
+cargo build --locked --release --manifest-path benchmarks/orchestrator/Cargo.toml
+bench=benchmarks/orchestrator/target/release/windkiln-bench
+export WINDKILN_RIG=local-m1-pro-arm64-linux
+"$bench" run 10 60000 target/release/windkiln-replay > sample.json
+cargo tree --locked --edges normal,build -p windkiln-engine
+"$bench" compare benchmarks/results/arm64-linux-replay.json sample.json
+```
+
+Set your own rig ID including the power mode, backend, driver and settings for a new baseline. Compare only the same rig. For multiple executables pass paths after the tick count. Each block rotates a seeded shuffle through the available positions. Every run must produce the same digest. A child process failure aborts the report. On Unix wait4 supplies per-child CPU time and peak RSS. Unsupported counters are null.
+
+The compare command requires ten or more samples per binary, matching metadata and a nonempty rig ID. It uses a deterministic bootstrap with 4,000 resamples. A failure requires the lower 95% interval bound for the median increase to exceed 5% and the absolute floor (0.2 ms or 1 MiB). On-disk increases over 5% also fail. Calibrate thresholds before using these checks on reference machines. Hosted CI runs a replay and verifies the hash. It publishes a report without using noisy wall time to reject changes.
+
+## Frames and other workloads
+
+Feed externally observed intervals, one positive value in milliseconds per line, to `windkiln-bench frames intervals.txt`. Label submission and presentation traces separately. Medians and MAD include every sample. Tail statistics use nearest rank, so with ten samples p99 and p99.9 both identify the slowest launch. Never treat launch time divided by tick count as a GPU frame measurement.
+
+Reference graphics comparisons require fixed resolution, refresh rate, quality tier, backend, VSync, power state, workload and device. Use at least 15 seconds of warm-up and 60 seconds of samples per repetition. B01–B14 cover launch, empty scene, idle, flight, editing, mass replace, inventory, menus, wind stress, save/load, multiplayer, soak, exposed geometry and resizing. The implemented garden-v1 replay exercises flight and editing together. The other recordings, per-backend traces and controlled rig baselines are tracked in #12.
+
+Provisional budgets for a medium world are 120/60/60 FPS for desktop/web/mobile, 512/256/256 MiB resident, under 2/3/3 s cold start and under 2/4/4 s world load. Target p99 simulation under 8 ms for 16 players, 256 MiB per active world, and idle CPU under 1% of one core.

@@ -19,3 +19,4 @@ local.properties
 DerivedData/
 test-results/
 playwright-report/
+mutants.out*/

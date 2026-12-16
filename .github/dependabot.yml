@@ -8,7 +8,7 @@ updates:
       workflow-tools:
         update-types: [minor, patch]
   - package-ecosystem: cargo
-    directory: /
+    directories: ["/", "/benchmarks/orchestrator"]
     schedule:
       interval: weekly
     groups:

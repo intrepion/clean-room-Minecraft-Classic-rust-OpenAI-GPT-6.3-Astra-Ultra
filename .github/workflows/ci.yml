@@ -48,16 +48,36 @@ jobs:
       - if: github.event_name == 'pull_request'
         run: python3 tools/check_floors.py HEAD^
       - run: tools/verify-coverage.sh engine Cargo.toml -p windkiln-engine
+      - run: tools/verify-coverage.sh bench benchmarks/orchestrator/Cargo.toml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: coverage
           path: target/coverage
+  smoke-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          cargo test --locked --manifest-path benchmarks/orchestrator/Cargo.toml
+          cargo build --locked --release --manifest-path benchmarks/orchestrator/Cargo.toml
+          cargo build --locked --release -p windkiln-engine
+          benchmarks/orchestrator/target/release/windkiln-bench run 10 60000 target/release/windkiln-replay > smoke.json
+          jq -e '.hash == "9d90a2e952a46e33"' smoke.json
+          cargo tree --locked -e normal,build -p windkiln-engine > engine-tree.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: engine-smoke
+          path: |
+            smoke.json
+            engine-tree.txt
   verified:
     name: Windkiln verification
     runs-on: ubuntu-latest
     if: always()
-    needs: [contracts, replay, coverage]
+    needs: [contracts, replay, coverage, smoke-benchmark]
     steps:
       - env:
           JOBS: ${{ toJSON(needs) }}

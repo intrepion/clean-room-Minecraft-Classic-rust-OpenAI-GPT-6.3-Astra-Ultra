@@ -1,0 +1,118 @@
+{
+  "commit": "cc0e7710a2e6a099ae75bd51a595fff023acf96988b531852c5aac0f6451c0b9",
+  "hash": "9d90a2e952a46e33",
+  "host": [
+    "linux",
+    "aarch64"
+  ],
+  "rig": "local-m1-pro-arm64-linux",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "schema": 1,
+  "seed": 42,
+  "ticks": 60000,
+  "variants": [
+    {
+      "binary": "windkiln-replay",
+      "bytes": 541688,
+      "samples": [
+        {
+          "cpu_ms": 38.271,
+          "order": 0,
+          "peak_rss_bytes": 2162688,
+          "stdout": "seed=42 ticks=60000 hash=9d90a2e952a46e33",
+          "wall_ms": 39.301664
+        },
+        {
+          "cpu_ms": 38.171,
+          "order": 0,
+          "peak_rss_bytes": 2146304,
+          "stdout": "seed=42 ticks=60000 hash=9d90a2e952a46e33",
+          "wall_ms": 39.166247
+        },
+        {
+          "cpu_ms": 37.982,
+          "order": 0,
+          "peak_rss_bytes": 2195456,
+          "stdout": "seed=42 ticks=60000 hash=9d90a2e952a46e33",
+          "wall_ms": 38.964371
+        },
+        {
+          "cpu_ms": 38.097,
+          "order": 0,
+          "peak_rss_bytes": 2162688,
+          "stdout": "seed=42 ticks=60000 hash=9d90a2e952a46e33",
+          "wall_ms": 39.099079
+        },
+        {
+          "cpu_ms": 38.244,
+          "order": 0,
+          "peak_rss_bytes": 2195456,
+          "stdout": "seed=42 ticks=60000 hash=9d90a2e952a46e33",
+          "wall_ms": 39.290789
+        },
+        {
+          "cpu_ms": 38.227,
+          "order": 0,
+          "peak_rss_bytes": 2162688,
+          "stdout": "seed=42 ticks=60000 hash=9d90a2e952a46e33",
+          "wall_ms": 39.361413999999996
+        },
+        {
+          "cpu_ms": 38.12,
+          "order": 0,
+          "peak_rss_bytes": 2162688,
+          "stdout": "seed=42 ticks=60000 hash=9d90a2e952a46e33",
+          "wall_ms": 39.14033
+        },
+        {
+          "cpu_ms": 37.993,
+          "order": 0,
+          "peak_rss_bytes": 2195456,
+          "stdout": "seed=42 ticks=60000 hash=9d90a2e952a46e33",
+          "wall_ms": 38.960246
+        },
+        {
+          "cpu_ms": 38.136,
+          "order": 0,
+          "peak_rss_bytes": 2146304,
+          "stdout": "seed=42 ticks=60000 hash=9d90a2e952a46e33",
+          "wall_ms": 39.149954
+        },
+        {
+          "cpu_ms": 38.204,
+          "order": 0,
+          "peak_rss_bytes": 2195456,
+          "stdout": "seed=42 ticks=60000 hash=9d90a2e952a46e33",
+          "wall_ms": 39.264455
+        }
+      ],
+      "summary": {
+        "cpu_ms": {
+          "mad": 0.06499999999999773,
+          "median": 38.1535,
+          "n": 10,
+          "p95": 38.271,
+          "p99": 38.271,
+          "p999": 38.271
+        },
+        "peak_rss_bytes": {
+          "mad": 16384.0,
+          "median": 2162688.0,
+          "n": 10,
+          "p95": 2195456.0,
+          "p99": 2195456.0,
+          "p999": 2195456.0
+        },
+        "wall_ms": {
+          "mad": 0.11952149999999406,
+          "median": 39.1581005,
+          "n": 10,
+          "p95": 39.361413999999996,
+          "p99": 39.361413999999996,
+          "p999": 39.361413999999996
+        }
+      }
+    }
+  ],
+  "workload": "garden-v1"
+}
