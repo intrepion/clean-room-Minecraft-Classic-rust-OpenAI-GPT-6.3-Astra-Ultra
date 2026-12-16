@@ -16,3 +16,7 @@ Rust line coverage uses stable LLVM tools. Keep branch reports in a separate pin
 ## Exclusions
 
 The Rust checker only counts each component's src directory. Other paths contain integration tests, external dependencies or generated build outputs. The exclusion register tracks exceptions and substitute checks. Report missing platform execution as a gap. Keep mutation, property, replay, fuzz, fault, integration, browser, screenshot and soak suites distinct from production performance measurements.
+
+## Mutation evidence
+
+For the first wind module trial, run `cargo mutants -p windkiln-engine --file crates/engine/src/wind.rs --jobs 2 --no-shuffle` with cargo-mutants 27.1.0. The first pass caught 39/42 mutations. Testing all six directions and the highest legal block ID caught the remaining three on the second pass. This sample covers the wind module alone. Broader scheduled results are stored as workflow artifacts.
