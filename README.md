@@ -4,7 +4,7 @@
 
 An original first-person creative sandbox about connecting wind-powered machines in a garden of floating islands. Build with clay, stone, wood and copper, then follow the current from a turbine to a dark lantern.
 
-[**Play Windkiln**](https://intrepion.github.io/clean-room-Minecraft-Classic-rust-OpenAI-GPT-6.3-Astra-Ultra/) · [Run locally](#run-locally) · [Measurements](docs/benchmarks/README.md) · [Architecture](docs/decisions/README.md) · [Development](CONTRIBUTING.md) · [Verification](docs/testing/README.md) · [Roadmap](https://github.com/intrepion/clean-room-Minecraft-Classic-rust-OpenAI-GPT-6.3-Astra-Ultra/milestones)
+[**Play Windkiln**](https://intrepion.github.io/clean-room-Minecraft-Classic-rust-OpenAI-GPT-6.3-Astra-Ultra/) · [Run locally](#run-locally) · [Run benchmarks](#run-benchmarks) · [Measurements](docs/benchmarks/README.md) · [Architecture](docs/decisions/README.md) · [Development](CONTRIBUTING.md) · [Verification](docs/testing/README.md) · [Roadmap](https://github.com/intrepion/clean-room-Minecraft-Classic-rust-OpenAI-GPT-6.3-Astra-Ultra/milestones)
 
 ![Windkiln title menu and floating windmill gardens](docs/sky-garden.png)
 
@@ -132,6 +132,92 @@ Rerun the platform build script after changing Rust code. See the [Android guide
 - In the browser, pause and choose **Blueprints**. Aim at two opposite corners or type their coordinates. Copy, rotate and paste a selection of up to 4,096 cells. Pasting copies air as well. Keep a backup before large edits. You can undo eight batches in the open garden.
 - Choose **Mill challenge** for a timed run. You have one copper placement to light all three lamps in 60 seconds. The original garden returns afterward. If you connect to a group, use **Submit replay** to share the run. The server verifies it before posting a time.
 - To build with friends, use the [group server guide](server/README.md). Browser players can upload, restore and share gardens. Desktop players can [join over HTTP/2](clients/desktop/online/README.md). Optional encrypted voice is available in the browser during shared play.
+
+## Run benchmarks
+
+Run the setup and all four suites in order from the repository root in one Bash terminal. For a single suite, run the setup and just that suite’s block. Use [rustup](https://rustup.rs/) and an idle machine. Keep profilers and coverage instrumentation off. These benchmarks use standalone release executables.
+
+### Setup
+
+Choose a `WINDKILN_RIG` label for your machine, power mode and graphics configuration. Use the same label only when those conditions match. Reports go into `target/benchmarks/before/`. Repeating the commands overwrites those files. For a second run, repeat the setup with `after` in place of `before`.
+
+```bash
+export WINDKILN_RIG=local-performance
+out=target/benchmarks/before
+mkdir -p "$out"
+ext=
+if [[ "$OSTYPE" == msys* ]]; then ext=.exe; fi
+bench="benchmarks/orchestrator/target/release/windkiln-bench$ext"
+cargo build --release --locked --manifest-path benchmarks/orchestrator/Cargo.toml \
+  --target-dir benchmarks/orchestrator/target
+```
+
+### 1. Engine replay
+
+Measure startup, world generation and simulation over ten launches of 60,000 ticks. The runner discards a warm-up launch and checks that every run finishes with the same world hash (currently `9d90a2e952a46e33`). The JSON includes executable size, elapsed time, CPU time and peak memory where available.
+
+```bash
+cargo build --release --locked -p windkiln-engine --target-dir target
+"$bench" run 10 60000 "target/release/windkiln-replay$ext" > "$out/engine.json"
+cargo tree --locked -p windkiln-engine --edges normal,build > "$out/engine-tree.txt"
+```
+
+### 2. Terrain storage and meshing
+
+Compare six storage encodings and three meshers on four worlds. Expect 84 data rows. The [terrain guide](benchmarks/terrain/README.md) explains the CSV columns, timing units and optional CPU pinning.
+
+```bash
+cargo run --release --locked --manifest-path benchmarks/terrain/Cargo.toml > "$out/terrain.csv"
+```
+
+### 3. Multiplayer
+
+Install a C compiler and `protoc`. Each [16-player trial](benchmarks/group/README.md) starts its own server on a random loopback port with a temporary SQLite database. Each JSON file summarizes 320 measured edits, including the time to reach the author and the last peer. Expect 5,632 verified deliveries per trial including warm-up.
+
+```bash
+(
+  set -e
+  export CARGO_TARGET_DIR="$PWD/benchmarks/group/target"
+  cargo build --release --locked --manifest-path server/Cargo.toml
+  cargo build --release --locked --manifest-path benchmarks/group/Cargo.toml
+  for trial in 1 2 3; do
+    "$CARGO_TARGET_DIR/release/windkiln-group$ext" --samples 320 > "$out/group-$trial.json"
+  done
+)
+```
+
+### 4. Desktop interfaces
+
+Build all six clients into the directory the runner scans. On Linux, install Python 3, Sway, system fonts, software OpenGL and a Wayland library with microsecond log timestamps. The runner starts a private 1280 × 720 display. It records process metrics, dependency counts and frame submission intervals for 12 launches of 120 frames per interface. Submission timing excludes physical display latency.
+
+```bash
+(
+  set -e
+  clients=()
+  for ui in no-ui raw-wgpu egui iced slint gpui; do
+    cargo build --release --locked --manifest-path "clients/desktop/$ui/Cargo.toml" --target-dir target
+    cargo tree --locked --manifest-path "clients/desktop/$ui/Cargo.toml" --edges normal,build > "$out/$ui-tree.txt"
+    clients+=("target/release/windkiln-$ui$ext")
+  done
+  if [[ "$OSTYPE" == linux* ]]; then
+    python3 tools/desktop_bench.py --runs 12 --frames 120 > "$out/desktop.json"
+  else
+    "$bench" run 12 120 "${clients[@]}" > "$out/desktop.json"
+  fi
+)
+```
+
+On macOS and Windows (Git Bash), the second path opens game windows and collects process metrics only. Keep the display and graphics settings fixed. See [desktop methodology](docs/benchmarks/README.md#six-desktop-interfaces) for the comparison limits.
+
+### Compare results and analyze frames
+
+- **Compare engine revisions** on Linux or macOS with `tools/compare-replay.sh main` from a feature branch. Install Git, `tar` and `jq`. Replace `main` with any compatible local Git revision. The script runs 12 paired trials of 600,000 ticks and writes `base.json`, `head.json` and `both.json` under `target/process-comparison/`.
+- **Compare saved reports** after recording both runs. Use `"$bench" compare target/benchmarks/before/engine.json target/benchmarks/after/engine.json`. For desktop, replace both filenames with `desktop.json`. Use the same rig, compiler and workload with at least ten launches per binary. The command exits successfully without output when the [regression checks](docs/benchmarks/README.md#regression-checks) pass.
+- **Summarize a frame trace** with `"$bench" frames intervals.txt > "$out/frames.json"`. Supply one positive frame interval in milliseconds per line. Record whether the source measured submission or presentation.
+
+### Browser replay and published results
+
+Open the [benchmark dashboard](https://intrepion.github.io/clean-room-Minecraft-Classic-rust-OpenAI-GPT-6.3-Astra-Ultra/benchmarks/) to explore the recorded desktop results. Choose **Run 600 ticks** or open the [local replay](http://127.0.0.1:4331/play/?replay=600) after starting the [web preview](#web). The expected hash is `b9cdc4ad853cd39b`. This checks simulation consistency. For the planned workloads and device measurements, see [issue #12](https://github.com/intrepion/clean-room-Minecraft-Classic-rust-OpenAI-GPT-6.3-Astra-Ultra/issues/12).
 
 ## Project status
 
