@@ -1,0 +1,11 @@
+[workspace]
+
+[package]
+name = "windkiln-gpui"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+windkiln-desktop = { path = "../runtime", features = ["window"] }
+gpui = { version = "0.3.0", default-features = false, features = ["test-support"] }
+gpui_renderer_wgpu = { version = "0.3.0", features = ["test-support"] }
