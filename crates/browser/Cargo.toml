@@ -7,6 +7,7 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+windkiln-online = { path = "../online" }
 windkiln-engine = { path = "../engine" }
 windkiln-rendering = { path = "../rendering" }
 wasm-bindgen = "0.2.130"

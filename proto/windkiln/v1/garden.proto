@@ -9,6 +9,9 @@ service Garden {
   rpc Save(SaveRequest) returns (Saved);
   rpc Load(LoadRequest) returns (Snapshot);
   rpc Submit(Replay) returns (Score);
+  rpc Leaderboard(LeaderboardRequest) returns (Times);
+  // Optional. Denied until this device is actively playing the same world.
+  rpc Voice(VoiceRequest) returns (VoiceGrant);
   rpc Play(stream Command) returns (stream Update);
   rpc Claim(ClaimRequest) returns (Session);
 }
@@ -71,6 +74,15 @@ message Score {
   uint32 group_best = 3;
 }
 
+message LeaderboardRequest { string challenge = 1; }
+// These times are measured in 60 Hz ticks. Zero denotes no result.
+// At most ten personal bests are shown. Identities stay on the host.
+message Times {
+  uint32 personal_best = 1;
+  uint32 group_best = 2;
+  repeated uint32 top = 3;
+}
+
 // First message names a world and the last durable revision. Subsequent
 // messages carry one tick of quantized input or a request to undo an edit.
 message Command {
@@ -96,4 +108,12 @@ message Update {
   uint32 block = 9;
   // Player feet in units of 1/4096 block, then yaw and pitch in 1/4096 rad.
   repeated sint32 pose = 10;
+  // Non-zero for a compensating edit, including a redo.
+  int64 undo_of = 11;
+}
+
+message VoiceRequest { string world_id = 1; }
+message VoiceGrant {
+  string url = 1;
+  string token = 2;
 }

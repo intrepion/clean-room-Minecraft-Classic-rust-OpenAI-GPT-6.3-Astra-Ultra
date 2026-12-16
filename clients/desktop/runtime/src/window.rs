@@ -22,6 +22,8 @@ pub trait Overlay {
 
 struct Client<T> {
     app: Desktop,
+    #[cfg(feature = "online")]
+    session: Option<windkiln_desktop_online::Session>,
     ui: T,
     window: Option<Arc<Window>>,
     renderer: Option<Renderer<'static>>,
@@ -34,19 +36,34 @@ struct Client<T> {
 }
 
 pub fn run(ui: impl Overlay + 'static) -> Result<(), String> {
+    #[cfg(not(feature = "online"))]
     let mut app = Desktop::from_args(std::env::args().skip(1))?;
+    #[cfg(feature = "online")]
+    let (mut app, session) = {
+        let args: Vec<_> = std::env::args().skip(1).collect();
+        if let Some(host) = windkiln_desktop_online::Garden::from_args(&args)? {
+            let invitation = std::env::var("WINDKILN_INVITATION")
+                .map_err(|_| "Set WINDKILN_INVITATION to a one-use invitation")?;
+            let (session, game) = host.join(invitation)?;
+            (Desktop::shared(game, session.visitor()), Some(session))
+        } else {
+            (Desktop::from_args(args)?, None)
+        }
+    };
     if !ui.menus() {
         app.menu = Menu::Playing;
     }
     let mut client = Client {
         app,
+        #[cfg(feature = "online")]
+        session,
         ui,
         window: None,
         renderer: None,
         cursor: [0.; 2],
         held: [false; 4],
         last: Instant::now(),
-        notice_until: 0.,
+        notice_until: 3.,
         error: None,
         hud: Vec::new(),
     };
@@ -124,7 +141,22 @@ impl<T: Overlay> Client<T> {
         }
         let dt = self.last.elapsed().as_secs_f32();
         self.last = Instant::now();
+        #[cfg(not(feature = "online"))]
         self.app.step(dt);
+        #[cfg(feature = "online")]
+        if let Some(session) = &mut self.session {
+            session.poll(&mut self.app.game)?;
+            let mut status = Ok(());
+            self.app.advance(dt, |game, input| {
+                if status.is_ok() {
+                    status = session.tick(game, input);
+                }
+            });
+            status?;
+            renderer.set_peers(&session.peers().collect::<Vec<_>>());
+        } else {
+            self.app.step(dt);
+        }
         if self.app.seconds > self.notice_until {
             self.app.notice.clear();
         }
@@ -145,6 +177,12 @@ impl<T: Overlay> Client<T> {
     }
 
     fn action(&mut self, events: &ActiveEventLoop, action: Action) {
+        #[cfg(feature = "online")]
+        if self.session.is_some() && matches!(action, Action::Save | Action::Load) {
+            self.app.notice = "Shared world".into();
+            self.notice_until = self.app.seconds + 2.5;
+            return;
+        }
         let path = "windkiln.wkiln";
         match action {
             Action::Play => self.go(Menu::Playing),

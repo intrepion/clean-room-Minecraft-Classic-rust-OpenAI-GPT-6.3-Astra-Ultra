@@ -1,0 +1,7 @@
+[package]
+name = "windkiln-online"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+windkiln-engine = { path = "../engine" }

@@ -19,13 +19,19 @@ pub struct Desktop {
     pub slot: usize,
     pub hotbar: [u8; 9],
     pub notice: String,
+    #[cfg(feature = "online")]
+    shared: bool,
     fraction: f32,
 }
 
 impl Desktop {
     pub fn new(seed: u32, ticks: Option<u64>) -> Self {
+        Self::with_world(Game::new(seed), ticks)
+    }
+
+    fn with_world(game: Game, ticks: Option<u64>) -> Self {
         Self {
-            game: Game::new(seed),
+            game,
             menu: if ticks.is_some() {
                 Menu::Playing
             } else {
@@ -38,8 +44,20 @@ impl Desktop {
             slot: 8,
             hotbar: engine::HOTBAR,
             notice: String::new(),
+            #[cfg(feature = "online")]
+            shared: false,
         }
     }
+    #[cfg(feature = "online")]
+    pub fn shared(game: Game, visitor: bool) -> Self {
+        let mut app = Self::with_world(game, None);
+        app.shared = true;
+        app.menu = Menu::Playing;
+        app.hotbar[app.slot] = app.game.player.selected;
+        app.notice = if visitor { "Visiting" } else { "Shared world" }.into();
+        app
+    }
+
     pub fn choose(&mut self, id: u8) {
         if !(1..=engine::BLOSSOM).contains(&id) {
             return;
@@ -68,6 +86,10 @@ impl Desktop {
         self.ticks.is_some_and(|n| self.game.ticks >= n)
     }
     pub fn step(&mut self, dt: f32) {
+        self.advance(dt, Game::tick);
+    }
+
+    fn advance(&mut self, dt: f32, mut tick: impl FnMut(&mut Game, Input)) {
         if self.ticks.is_some() {
             if !self.finished() {
                 self.game.tick(engine::replay_input(self.game.ticks));
@@ -83,7 +105,7 @@ impl Desktop {
         self.fraction += dt * TICK_RATE as f32;
         while self.fraction >= 1. {
             self.fraction -= 1.;
-            self.game.tick(self.input);
+            tick(&mut self.game, self.input);
             let Input {
                 forward,
                 right,
@@ -159,6 +181,15 @@ impl Desktop {
             Menu::Title => (
                 w * 0.27,
                 &[("Play", Play), ("Load world", Load), ("Quit", Quit)],
+            ),
+            #[cfg(feature = "online")]
+            Menu::Paused if self.shared => (
+                w * 0.5,
+                &[
+                    ("Resume", Play),
+                    ("Blocks", Palette),
+                    ("Leave garden", Quit),
+                ],
             ),
             Menu::Paused => (
                 w * 0.5,

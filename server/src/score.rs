@@ -34,21 +34,44 @@ pub(super) fn verify(replay: Replay) -> Outcome<u32> {
 }
 
 pub(super) fn record(tx: &Transaction<'_>, user: i64, ticks: u32) -> Outcome<Score> {
-    let personal_best=tx.query_row(
+    tx.execute(
         "INSERT INTO scores(user_id,challenge,ticks) VALUES(?,?,?)
-         ON CONFLICT(user_id,challenge) DO UPDATE SET ticks=min(scores.ticks,excluded.ticks) RETURNING ticks",
-        params![user,CHALLENGE,ticks],|r|r.get(0)).map_err(storage)?;
-    let group_best = tx
+         ON CONFLICT(user_id,challenge) DO UPDATE SET ticks=min(scores.ticks,excluded.ticks)",
+        params![user, CHALLENGE, ticks],
+    )
+    .map_err(storage)?;
+    let times = leaderboard(tx, user, CHALLENGE)?;
+    Ok(Score {
+        elapsed_ticks: ticks,
+        personal_best: times.personal_best,
+        group_best: times.group_best,
+        ..Default::default()
+    })
+}
+
+pub(super) fn leaderboard(tx: &Transaction<'_>, user: i64, challenge: &str) -> Outcome<Times> {
+    if challenge != CHALLENGE {
+        return Err(Error::invalid_argument("Expected mill-v1"));
+    }
+    let personal_best = tx
         .query_row(
-            "SELECT min(ticks) FROM scores WHERE challenge=?",
-            [CHALLENGE],
+            "SELECT coalesce(min(ticks),0) FROM scores WHERE challenge=? AND user_id=?",
+            params![challenge, user],
             |r| r.get(0),
         )
         .map_err(storage)?;
-    Ok(Score {
-        elapsed_ticks: ticks,
+    let mut query = tx
+        .prepare("SELECT ticks FROM scores WHERE challenge=? ORDER BY ticks ASC LIMIT 10")
+        .map_err(storage)?;
+    let top = query
+        .query_map([challenge], |row| row.get(0))
+        .map_err(storage)?
+        .collect::<rusqlite::Result<Vec<u32>>>()
+        .map_err(storage)?;
+    Ok(Times {
         personal_best,
-        group_best,
+        group_best: top.first().copied().unwrap_or_default(),
+        top,
         ..Default::default()
     })
 }

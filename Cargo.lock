@@ -1156,12 +1156,20 @@ dependencies = [
  "wasm-bindgen-futures",
  "web-sys",
  "windkiln-engine",
+ "windkiln-online",
  "windkiln-rendering",
 ]
 
 [[package]]
 name = "windkiln-engine"
 version = "0.1.0"
+
+[[package]]
+name = "windkiln-online"
+version = "0.1.0"
+dependencies = [
+ "windkiln-engine",
+]
 
 [[package]]
 name = "windkiln-rendering"

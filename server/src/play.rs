@@ -72,11 +72,35 @@ impl Server {
         if join.revision != player.revision {
             first.data = snapshot.data;
         }
-        if out.send(Ok(first)).await.is_err() {
-            return Ok(());
+        let roster = {
+            let mut members = self
+                .active
+                .lock()
+                .map_err(|_| Error::unavailable("Presence unavailable"))?;
+            if members.contains_key(&player.me.device) {
+                return Err(Error::already_exists("Device already playing"));
+            }
+            let others: Vec<_> = members
+                .values()
+                .filter(|peer| peer.world_id == player.world)
+                .cloned()
+                .collect();
+            members.insert(player.me.device, player.update("move"));
+            others
+        };
+        for update in std::iter::once(first).chain(roster) {
+            if out.send(Ok(update)).await.is_err() {
+                if let Ok(mut members) = self.active.lock() {
+                    members.remove(&player.me.device);
+                }
+                return Ok(());
+            }
         }
         let _ = self.events.send(player.update("move"));
         let result = player.run(self, &mut requests, &mut events, out).await;
+        if let Ok(mut members) = self.active.lock() {
+            members.remove(&player.me.device);
+        }
         let _ = self.events.send(player.update("leave"));
         result
     }
@@ -174,7 +198,11 @@ impl Player {
             self.scene.tick(input);
             let Some(edit) = self.scene.last_edit() else {
                 if self.scene.ticks.is_multiple_of(3) {
-                    let _ = host.events.send(self.update("move"));
+                    let update = self.update("move");
+                    if let Ok(mut members) = host.active.lock() {
+                        members.insert(self.me.device, update.clone());
+                    }
+                    let _ = host.events.send(update);
                 }
                 return Ok(());
             };

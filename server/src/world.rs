@@ -122,6 +122,7 @@ pub(super) fn apply(
         y,
         z,
         block: u32::from(edit.after),
+        undo_of: undo,
         ..Default::default()
     })
 }

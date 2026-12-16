@@ -8,3 +8,6 @@ edition = "2024"
 [dependencies]
 windkiln-desktop = { path = "../runtime", features = ["window"] }
 egui = { version = "0.38.1", features = ["default_fonts"] }
+
+[features]
+online = ["windkiln-desktop/online"]

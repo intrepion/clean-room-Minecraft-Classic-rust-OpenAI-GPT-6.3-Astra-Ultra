@@ -27,7 +27,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 })
                 .transpose()?;
             let bind = env::var("WINDKILN_BIND").unwrap_or_else(|_| "127.0.0.1:8787".into());
-            let server = Server::open(db)?;
+            let mut server = Server::open(db)?;
+            match (
+                env::var("WINDKILN_LIVEKIT_URL").ok(),
+                env::var("WINDKILN_LIVEKIT_KEY").ok(),
+                env::var("WINDKILN_LIVEKIT_SECRET").ok(),
+            ) {
+                (Some(url), Some(key), Some(secret)) => {
+                    server = server.with_voice(url, key, secret)?
+                }
+                (None, None, None) => {}
+                _ => return Err("Set all three LiveKit variables or leave voice disabled".into()),
+            }
             let listener = tokio::net::TcpListener::bind(bind).await?;
             eprintln!("Windkiln listening on {}", listener.local_addr()?);
             axum::serve(listener, server.router_with_origin(origin)).await?;

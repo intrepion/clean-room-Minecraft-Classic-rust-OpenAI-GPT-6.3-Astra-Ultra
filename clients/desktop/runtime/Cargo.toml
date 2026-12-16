@@ -9,6 +9,7 @@ windkiln-engine = { path = "../../../crates/engine" }
 [workspace]
 
 [features]
+online = ["window", "dep:windkiln-desktop-online"]
 window = ["dep:windkiln-rendering", "dep:font8x8", "dep:winit", "dep:pollster"]
 
 [dependencies.windkiln-rendering]
@@ -25,4 +26,8 @@ optional = true
 
 [dependencies.pollster]
 version = "1.0.3"
+optional = true
+
+[dependencies.windkiln-desktop-online]
+path = "../online"
 optional = true

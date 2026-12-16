@@ -361,7 +361,7 @@ impl<'a> Renderer<'a> {
         geometry::rotors(&mut self.moving, &self.mills, time);
         if !preview {
             for &pose in &self.peers {
-                append_peer(&mut self.moving, pose, time);
+                append_peer(&mut self.moving, pose, time, game.eye());
             }
         }
         self.moving.extend_from_slice(hud);

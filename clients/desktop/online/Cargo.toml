@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "windkiln-desktop-online"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+windkiln-engine = { path = "../../../crates/engine" }
+windkiln-online = { path = "../../../crates/online" }
+connectrpc = { version = "0.10", default-features = false, features = ["client-tls", "json"] }
+buffa = {version = "0.9", features = ["json"]}
+http = "1"
+serde = { version = "1", features = ["derive"] }
+webpki-roots = "1"
+tokio = { version = "1", features = ["rt", "net", "macros", "sync", "time"] }
+
+[build-dependencies]
+connectrpc-build = "0.10"
+
+[dev-dependencies]
+windkiln-server = { path = "../../../server" }
+axum = { version = "0.8", features = ["http2"] }

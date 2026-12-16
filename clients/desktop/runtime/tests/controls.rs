@@ -107,3 +107,66 @@ fn toolbox_panel_contains_all_interactive_targets_after_resize() {
         }
     }
 }
+
+#[cfg(feature = "online")]
+#[test]
+fn hosted_play_uses_the_received_save_and_does_not_offer_local_world_replacement() {
+    use windkiln_desktop::{Action, engine::Game};
+    let mut world = Game::new(92);
+    world.player.selected = 14;
+    let mut app = Desktop::shared(world, true);
+    assert_eq!(app.game.seed, 92);
+    assert_eq!(app.hotbar[app.slot], 14);
+    assert_eq!(app.menu, Menu::Playing);
+    app.toggle_menu();
+    let buttons = app.buttons([1280, 720]);
+    assert!(buttons.iter().any(|b| b.action == Action::Play));
+    assert!(
+        buttons
+            .iter()
+            .all(|b| !matches!(b.action, Action::Load | Action::Save))
+    );
+}
+
+#[test]
+fn malformed_replays_fail_before_the_first_frame() {
+    for args in [
+        vec!["--ticks"],
+        vec!["--ticks", "-1"],
+        vec!["--seed", "?"],
+        vec!["--unknown", "42"],
+    ] {
+        assert!(Desktop::from_args(args).is_err());
+    }
+    let mut app = Desktop::new(42, Some(0));
+    app.step(1.);
+    assert_eq!(app.game.ticks, 0);
+}
+
+#[test]
+fn unknown_materials_and_out_of_range_slots_leave_the_hotbar_intact() {
+    let mut app = Desktop::new(42, None);
+    let original = app.hotbar;
+    app.select(9);
+    app.choose(0);
+    app.choose(255);
+    assert_eq!(app.slot, 8);
+    assert_eq!(app.hotbar, original);
+    assert_eq!(app.input.select, 0);
+}
+
+#[test]
+fn playing_hud_has_distinct_slots_and_no_clickable_menu() {
+    let mut app = Desktop::new(42, None);
+    app.toggle_menu();
+    let viewport = [560, 360];
+    let layout = app.panel(viewport);
+    assert!(layout.buttons.is_empty());
+    assert!(layout.title.contains("Copper"));
+    assert_eq!(app.click(viewport, [0., 0.]), None);
+    let slots = Desktop::slots(viewport);
+    for pair in slots.windows(2) {
+        assert!(pair[0][0] + pair[0][2] <= pair[1][0]);
+    }
+    assert!(slots[0][0] >= 0. && slots[8][0] + slots[8][2] <= viewport[0] as f32);
+}

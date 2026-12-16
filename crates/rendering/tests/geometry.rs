@@ -68,8 +68,8 @@ fn player_models_stand_on_their_feet_and_turn_to_face_their_look_direction() {
     use windkiln_rendering::append_peer;
     let mut north = vec![];
     let mut east = vec![];
-    append_peer(&mut north, [2., 5., 3., 0., 0.], 0.);
-    append_peer(&mut east, [2., 5., 3., FRAC_PI_2, 0.], 0.);
+    append_peer(&mut north, [2., 5., 3., 0., 0.], 0., [0.; 3]);
+    append_peer(&mut east, [2., 5., 3., FRAC_PI_2, 0.], 0., [0.; 3]);
     assert!(!north.is_empty());
     assert_eq!(north.len(), east.len());
     let sole = north
@@ -123,7 +123,7 @@ fn icons_and_panels_agree_on_pixel_coordinates_at_non_square_aspect_ratios() {
 fn looking_up_changes_the_hood_without_moving_the_boots() {
     let mesh = |pitch| {
         let mut faces = Vec::new();
-        windkiln_rendering::append_peer(&mut faces, [0., 0., 0., 0., pitch], 0.);
+        windkiln_rendering::append_peer(&mut faces, [0., 0., 0., 0., pitch], 0., [10.; 3]);
         faces
     };
     let level = mesh(0.);
@@ -141,4 +141,18 @@ fn looking_up_changes_the_hood_without_moving_the_boots() {
             .all(|(a, b)| a.center[1] > 0.5 || a.center == b.center)
     );
     assert!(mesh(f32::NAN).is_empty());
+}
+
+#[test]
+fn a_shared_spawn_never_puts_the_camera_inside_another_players_hood() {
+    let visible = |eye| {
+        let mut faces = Vec::new();
+        windkiln_rendering::append_peer(&mut faces, [2., 5., 3., 0.2, 0.4], 0., eye);
+        !faces.is_empty()
+    };
+    assert!(!visible([2., 6.62, 3.]));
+    assert!(!visible([2.35, 6.62, 3.2]));
+    assert!(visible([2.75, 6.62, 3.]));
+    assert!(visible([2., 8., 3.]));
+    assert!(visible([2., 4., 3.]));
 }

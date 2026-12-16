@@ -10,6 +10,7 @@ use std::{
 
 mod play;
 mod score;
+mod voice;
 mod world;
 pub mod proto {
     connectrpc::include_generated!();
@@ -41,6 +42,8 @@ fn storage(_: rusqlite::Error) -> Error {
 #[derive(Clone)]
 pub struct Server {
     db: Arc<Mutex<Connection>>,
+    active: Arc<Mutex<std::collections::BTreeMap<i64, Update>>>,
+    voice: Option<Arc<voice::Voice>>,
     events: tokio::sync::broadcast::Sender<Update>,
     capacity: Arc<tokio::sync::Semaphore>,
 }
@@ -55,6 +58,8 @@ impl Server {
         db.execute_batch(include_str!("schema.sql"))?;
         Ok(Self {
             db: Arc::new(Mutex::new(db)),
+            active: Default::default(),
+            voice: None,
             events: tokio::sync::broadcast::channel(512).0,
             capacity: Arc::new(tokio::sync::Semaphore::new(16)),
         })
@@ -193,12 +198,47 @@ impl Server {
 // handlers always return owned values so they can cross the SQLite boundary.
 #[allow(refining_impl_trait)]
 impl Garden for Server {
+    async fn voice(
+        &self,
+        ctx: RequestContext,
+        r: ServiceRequest<'_, VoiceRequest>,
+    ) -> ServiceResult<VoiceGrant> {
+        let world = r.world_id.to_owned();
+        let host = self.clone();
+        self.authenticated(&ctx, move |_, me| {
+            let voice = host
+                .voice
+                .ok_or_else(|| Error::failed_precondition("Voice is off on this server"))?;
+            let members = host
+                .active
+                .lock()
+                .map_err(|_| Error::unavailable("Presence unavailable"))?;
+            if members.get(&me.device).map(|peer| &peer.world_id) != Some(&world) {
+                return Err(forbidden());
+            }
+            voice.grant(me.device, &world)
+        })
+        .await
+    }
+
     async fn play(
         &self,
         ctx: RequestContext,
         stream: connectrpc::InboundStream<Command>,
     ) -> ServiceResult<connectrpc::ServiceStream<Update>> {
         self.open_stream(bearer(&ctx)?, stream).await
+    }
+
+    async fn leaderboard(
+        &self,
+        ctx: RequestContext,
+        r: ServiceRequest<'_, LeaderboardRequest>,
+    ) -> ServiceResult<Times> {
+        let challenge = r.challenge.to_owned();
+        self.authenticated(&ctx, move |tx, me| {
+            score::leaderboard(tx, me.user, &challenge)
+        })
+        .await
     }
 
     async fn submit(

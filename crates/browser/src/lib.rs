@@ -2,6 +2,9 @@
 //! are the same as the native client.
 #![cfg(target_arch = "wasm32")]
 
+mod blueprints;
+mod challenge;
+mod online;
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
 use windkiln_engine::{Game as World, Input, TICK_RATE, replay_input};
@@ -10,6 +13,9 @@ use windkiln_rendering::{Renderer, wgpu};
 #[wasm_bindgen]
 pub struct Game {
     world: World,
+    plans: windkiln_engine::Blueprints,
+    challenge: Option<challenge::Attempt>,
+    link: windkiln_online::Link,
     renderer: Renderer<'static>,
     held: Input,
     elapsed: f32,
@@ -42,6 +48,9 @@ async fn make_game(canvas: HtmlCanvasElement, seed: u32, gl: bool) -> Result<Gam
     let renderer = Renderer::new(&instance, surface, canvas.width(), canvas.height()).await?;
     Ok(Game {
         world: World::new(seed),
+        plans: Default::default(),
+        challenge: None,
+        link: windkiln_online::Link::default(),
         renderer,
         elapsed: 0.,
         fraction: 0.,
@@ -71,7 +80,7 @@ impl Game {
         if !preview {
             self.fraction += dt * TICK_RATE as f32;
             while self.fraction >= 1. {
-                self.world.tick(self.held);
+                self.step(self.held);
                 self.fraction -= 1.;
                 self.held.yaw = 0.;
                 self.held.pitch = 0.;
@@ -174,26 +183,28 @@ impl Game {
     }
     pub fn load(&mut self, bytes: &[u8]) -> Result<(), JsValue> {
         self.replace(World::load(bytes).map_err(|e| e.to_string())?);
+        self.plans = Default::default();
         Ok(())
     }
     pub fn reset(&mut self, seed: u32) {
         self.replace(World::new(seed));
+        self.plans = Default::default();
     }
 }
 
 impl Game {
-    fn replace(&mut self, world: World) {
-        self.world = world;
+    fn replace(&mut self, world: World) -> World {
+        let previous = std::mem::replace(&mut self.world, world);
         self.renderer.invalidate();
         self.held = Input::default();
         self.fraction = 0.;
         self.elapsed = 0.;
+        previous
     }
 
     fn command(&mut self, mut action: Input) -> bool {
         action.yaw = std::mem::take(&mut self.held.yaw);
         action.pitch = std::mem::take(&mut self.held.pitch);
-        self.world.tick(action);
-        self.world.last_edit().is_some()
+        self.step(action)
     }
 }

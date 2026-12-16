@@ -236,13 +236,18 @@ pub(crate) fn rotors(faces: &mut Vec<Face>, mills: &[Vec3], time: f32) {
 
 /// Append one sky courier. Feet are at the simulation position and the
 /// goggled hood follows the player's gaze independently of the coat.
-pub fn append_peer(faces: &mut Vec<Face>, pose: [f32; 5], time: f32) {
+/// Hide overlapping models when another courier shares the camera's spawn.
+pub fn append_peer(faces: &mut Vec<Face>, pose: [f32; 5], time: f32, eye: [f32; 3]) {
     use glam::Quat;
     if !pose.iter().all(|v| v.is_finite()) {
         return;
     }
     let [x, y, z, yaw, pitch] = pose;
     let feet = Vec3::new(x, y, z);
+    let offset = Vec3::from(eye) - feet;
+    if (-0.1..2.05).contains(&offset.y) && offset.x * offset.x + offset.z * offset.z < 0.7 * 0.7 {
+        return;
+    }
     let turn = Quat::from_rotation_y(-yaw);
     let mut part = |at: [f32; 3], size: [f32; 3], angle: f32, paint: u8| {
         let center = feet + turn * Vec3::from(at);

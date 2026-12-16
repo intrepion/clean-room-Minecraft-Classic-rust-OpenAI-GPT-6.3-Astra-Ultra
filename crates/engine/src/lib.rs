@@ -1,5 +1,6 @@
 //! Windkiln's simulation is independent of display, operating system and wall clock.
 //! World axes are +Y up, -Z forward. Cells are half-open unit cubes.
+mod blueprints;
 mod edit;
 mod garden;
 mod motion;
@@ -7,6 +8,7 @@ mod ray;
 mod save;
 mod wind;
 
+pub use blueprints::Blueprints;
 pub use edit::Edit;
 pub use motion::{Input, replay_input};
 pub use ray::Hit;
