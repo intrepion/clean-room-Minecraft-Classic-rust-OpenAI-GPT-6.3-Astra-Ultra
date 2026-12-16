@@ -1,0 +1,63 @@
+---
+import observations from '../../../../benchmarks/results/arm64-linux-desktop.json';
+const names = ['No UI','Raw wgpu','egui','Iced','Slint','GPUI'];
+const rows = observations.variants.map((v, i) => ({
+  name:names[i], size:v.bytes/1048576, rss:v.summary.peak_rss_bytes.median/1048576,
+  cpu:v.summary.cpu_ms.median/1000, wall:v.summary.wall_ms.median/1000,
+  submit:v.summary.submit_ms.median, p95:v.summary.submit_ms.p95, packages:v.packages, edges:v.edges,
+}));
+const max = Math.max(...rows.map(row => row.size));
+---
+<h2>Desktop results</h2>
+<p>Six interfaces ran the same garden replay on an Apple M1 Pro running ARM64 Linux. All 72 measured launches ended at <code>{observations.hash}</code>.</p>
+<div class="compare">
+  <label>Measure
+    <select id="metric" aria-label="Measure">
+      <option value="size">Binary size</option>
+      <option value="packages">Packages in dependency graph</option>
+      <option value="edges">Dependency edges</option>
+      <option value="rss">Peak resident memory</option>
+      <option value="cpu">CPU time per launch</option>
+      <option value="wall">Elapsed time per launch</option>
+      <option value="submit">Median submission interval</option>
+      <option value="p95">95th percentile submission interval</option>
+    </select>
+  </label>
+  <ol id="chart" aria-live="polite">
+    {rows.map(row =>
+      <li data-sample={JSON.stringify(row)}>
+        <span>{row.name}</span>
+        <div><div class="bar" style={'width:'+row.size*100/max+'%'}></div></div>
+        <strong>{row.size.toFixed(2)} MiB</strong>
+      </li>)}
+  </ol>
+</div>
+<p>Each variant ran 12 times after one warm-up launch. Each launch drew 120 frames at 1280 × 720 with software GL. Timings include other work on the machine. The compositor measured buffer submissions. A physical display could show different pacing.</p>
+<script>
+  const select = document.querySelector<HTMLSelectElement>('#metric');
+  if (select) select.onchange = () => {
+    const key = select.value;
+    const rows = [...document.querySelectorAll<HTMLLIElement>('#chart li')];
+    const values = rows.map(row => Number(JSON.parse(row.dataset.sample!)[key]));
+    const units: Record<string,string> = {size:'MiB',rss:'MiB',cpu:'s',wall:'s',submit:'ms',p95:'ms',edges:'edges',packages:'packages'};
+    rows.forEach((row,i) => {
+      row.querySelector<HTMLElement>('.bar')!.style.width = values[i]*100/Math.max(...values) + '%';
+      const digits = key === 'edges' || key === 'packages' ? 0 : 2;
+      row.querySelector('strong')!.textContent = values[i].toFixed(digits) + ' ' + units[key];
+    });
+  };
+</script>
+<style>
+  .compare { padding: 1em; background: #ffedc7; border-radius: 14px; }
+  h2 { margin-bottom: .25em; }
+  p { font-size: 1.06rem; font-weight: 650; line-height: 1.55; }
+  label { display: flex; align-items: center; gap: .65em; flex-wrap: wrap; font-weight: 900; }
+  select { flex: 1; padding: .55em; min-width: 0; max-width: 100%; font: inherit; border-radius: .55em; border: 2px solid; color: var(--ink); background: var(--paper); }
+  ol { padding: 0; margin: 1rem 0 0; font-variant-numeric: tabular-nums; }
+  li { display: grid; align-items: center; gap: .6em; grid-template-columns: 5.3em 1fr 7.6em; font-weight: 850; line-height: 2; }
+  strong { text-align: right; }
+  li > div { border-radius: .4em; background: #d4b37b55; }
+  .bar { height: 1em; background: #097773; border-radius: .4em; }
+  li:nth-child(2) .bar { background: #c75929; }
+  @media (max-width: 520px) {li { grid-template-columns: 1fr auto; font-size: .9em; gap: 0; padding: .2em 0; } li > div { grid-row: 2; grid-column: span 2; } }
+</style>

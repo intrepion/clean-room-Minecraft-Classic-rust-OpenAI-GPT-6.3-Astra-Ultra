@@ -55,3 +55,24 @@ Run `npx playwright install chromium` and `npm run test:e2e` in clients/web. To 
 ## Desktop and bindings
 
 Use `cargo test --locked --manifest-path clients/desktop/runtime/Cargo.toml` for controls and `cargo test -p windkiln-rendering --locked` for geometry. Each client has its own Cargo.lock. Try `cargo run --release --manifest-path clients/desktop/no-ui/Cargo.toml --locked -- --seed 42 --ticks 600` for a graphical replay without interface rendering. Both native clients print the final digest when replaying.
+
+## Client matrix
+
+All six desktop executables use the winit event loop, the raw wgpu game renderer, shared commands and a common layout. Replace the client name in the command below. With the exception of no-ui, each displays a play menu, live readout, block selection and pause actions.
+
+```sh
+cargo run --locked --release --manifest-path clients/desktop/raw-wgpu/Cargo.toml
+```
+
+| Workspace | Interface path |
+|---|---|
+| no-ui | Direct play and keyboard control, no HUD or menus |
+| raw-wgpu | Default, submits geometry through the shared renderer |
+| egui | Tessellated panel drawn on CPU to avoid coupling wgpu major versions |
+| iced | Iced widgets, tiny-skia software panel |
+| slint | Slint software renderer with an offscreen window |
+| gpui | Headless GPUI window, wgpu readback for the interface panel |
+
+GPUI exposes its headless interface through test-support. This feature stays in the release graph. The extra rendering device and panel transfer count toward GPUI's overhead. Offscreen variants cache unchanged panels and share hit testing with the default. Run the GPUI pixel test explicitly on a host with fonts and a wgpu adapter using `cargo test --manifest-path clients/desktop/gpui/Cargo.toml --locked -- --ignored`. See [desktop measurements](docs/benchmarks/README.md#six-desktop-interfaces).
+
+[Swift and iOS](clients/ios/README.md) and [Kotlin and Android](clients/android/README.md) have native controls and local saves. The shared [mobile bridge](crates/mobile/src/lib.rs) keeps views on their UI thread and uses opaque handles. The Android build packages JNI libraries. The iOS build links a static library and generates an Xcode project.

@@ -1,4 +1,5 @@
 ---
+import Comparison from '../components/Comparison.astro';
 import Page from '../components/Page.astro';
 import Play from '@lucide/astro/icons/play';
 import Arrow from '@lucide/astro/icons/arrow-up-right';
@@ -26,6 +27,9 @@ const source = repo + '/tree/main/';
         <p>Windkiln is a first-person building game in a garden of floating islands. Follow the bridge to the windmill, repair the copper line, or start building a new island of your own.</p>
         <h2>Keep your garden</h2>
         <p>The browser saves your worlds on this device. After the game displays “Offline ready” you can return without a connection. Export a copy of your favorite world before clearing site data or switching browsers.</p>
+        <h2>Race the wind</h2>
+        <p>Pause and choose Mill challenge. You have one copper block and 60 seconds to light the lamps. Your own garden waits while you race.</p>
+        <p>With an invitation, connect to a <a href={source + 'server/'}>private server</a> through World sync. Choose Submit replay to send your recorded controls for verification. The group leaderboard shows times without player names.</p>
         <h2>Credits</h2>
         <p>Windkiln contributors created the island designs, block illustrations, wordmark, windmill and synthesized chimes. Original artwork and sounds use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code and documentation use the <a href={source + 'LICENSE'}>MIT license</a>.</p>
         <p>Interface typography uses Nunito and Lilita One. Controls use Lucide icons. See the <a href={base + 'notices.txt'}>font and icon licenses</a> and the <a href={source + 'assets'}>asset register</a>.</p>
@@ -47,19 +51,23 @@ const source = repo + '/tree/main/';
         <p>Run browser tests against a production build. Playwright drives Chromium through the public controls, including world selection, keyboard help and offline launch.</p>
         <pre><code>{'cd clients/web\nnpm ci\nnpx playwright install chromium\nnpm run build\nnpm run check\nnpm run test:e2e'}</code></pre>
         <p>Set <code>CHROMIUM_PATH</code> to use an existing Chromium executable. Test both browser backends on hardware before comparing visual quality or frame pacing.</p>
+        <p>Set <code>WINDKILN_SERVER_BIN</code> to your local server executable to exercise sync, multiplayer and challenge verification. Run <code>npm run test:coverage</code> to measure the TypeScript modules in an isolated build.</p>
         <a href={source + 'docs/testing/'}>Read the verification plan</a>
       </>}
       {name === 'Benchmarks' && <>
         <p>Replay a fixed sequence of inputs on seed 42. Compare the final world hash across builds to check that each one reached the same state.</p>
         <a class="key primary" href={base + 'play/?replay=600'}><Play fill="currentColor"/>Run 600 ticks</a>
+        <Comparison/>
+        <a href={repo + '/raw/refs/heads/main/benchmarks/results/arm64-linux-desktop.json'}>Raw desktop observations (JSON)</a>
         <h2>Measuring frame pacing</h2>
         <p>Use the same device, display settings, resolution and workload. Capture presentation intervals externally. For a controlled comparison, allow 15 seconds of warmup, measure 60 seconds and repeat at least ten times in balanced order.</p>
-        <p>The short replay checks correctness. No measured performance results have been published here yet.</p>
-        <a href={source + 'docs/decisions/#0014--measurement'}>Measurement methodology</a>
+        <p>The headless engine ran 60,000 ticks in 39.16 ms at the median across ten launches on this computer. That measurement includes startup, world generation and hashing.</p>
+        <a href={source + 'docs/benchmarks/'}>Measurement methodology</a>
       </>}
       {name === 'Changelog' && <>
         <h2>First playable build</h2>
         <p>Explore the floating gardens, switch between walking and flight, build with sixteen materials, and connect turbines to lamps with copper. Local worlds can travel between browsers as save files.</p>
+        <p>Race to light three lamps in the Mill challenge. With a server invitation you can also share gardens, play together and compare verified times.</p>
         <a href={repo + '/commits/main/'}>Browse the change history</a>
       </>}
     </article>
