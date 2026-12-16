@@ -1,4 +1,114 @@
 [
-  {"component":"Rust workspaces","path":"**/tests/**","reason":"Integration test harnesses are verification inputs","verification":"Run through cargo test","issue":1,"review":"2027-03-16"},
-  {"component":"Generated bindings","path":"**/target/**","reason":"Compiler and protocol generator outputs","verification":"Exercise protocol boundaries with integration tests","issue":7,"review":"2027-03-16"}
+  {
+    "component": "Rust workspaces",
+    "path": "**/tests/**",
+    "reason": "Integration test harnesses are verification inputs",
+    "verification": "Run through cargo test",
+    "issue": 1,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "Generated bindings",
+    "path": "**/target/**",
+    "reason": "Compiler and protocol generator outputs",
+    "verification": "Exercise protocol boundaries with integration tests",
+    "issue": 7,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "Desktop runtime",
+    "path": "clients/desktop/runtime/src/{window,hud}.rs",
+    "reason": "Requires the window feature, a window manager, a device and a display surface",
+    "verification": "Native replay on six UI variants and cross-platform builds",
+    "issue": 5,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "Desktop overlays",
+    "path": "clients/desktop/*/src/main.rs",
+    "reason": "Platform and toolkit loops require graphical sessions and host fonts",
+    "verification": "Native replay across all six and offscreen panel tests, optional adapter tests on suitable devices",
+    "issue": 5,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "GPU and shader",
+    "path": "crates/rendering/src/*.wgsl",
+    "reason": "GPU shading has no LLVM line counters",
+    "verification": "Fixed browser replay screenshot and scene region assertions",
+    "issue": 3,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "Browser bindings",
+    "path": "crates/browser/src/**",
+    "reason": "The browser bridge depends on web-sys and a real JavaScript runtime",
+    "verification": "Direct WebAssembly tests, native replay parity and browser gameplay tests",
+    "issue": 4,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "Web markup",
+    "path": "clients/web/src/{components,pages,styles}/**",
+    "reason": "Istanbul runs only on gameplay TypeScript",
+    "verification": "Build checks, DOM and accessibility selectors, visual regression and mobile viewport tests",
+    "issue": 4,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "Web packaging",
+    "path": "clients/web/{scripts,public}/**",
+    "reason": "Generated assets, service worker and build tasks execute outside client module instrumentation",
+    "verification": "Production build, comparator unit tests and offline route test",
+    "issue": 4,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "Mobile surface",
+    "path": "crates/mobile/src/{android,surface}.rs",
+    "reason": "Platform-only JNI and unsafe surface code depends on Android or UIKit views",
+    "verification": "NDK and Apple simulator builds plus manual touch, suspension and restoration tests",
+    "issue": 6,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "Native iOS UI",
+    "path": "clients/ios/Sources/**",
+    "reason": "SwiftPM covers platform-neutral Logic files, no branch counters on the Linux Swift host",
+    "verification": "C bridge smoke test, Xcode simulator build and device verification",
+    "issue": 6,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "Android UI",
+    "path": "clients/android/app/src/main/**/{GardenActivity,Native}.kt",
+    "reason": "Host JVM tests lack Android SurfaceView and the native libraries",
+    "verification": "Connect JNI during device tests, exercise rendering and offline resume",
+    "issue": 6,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "Windows counters",
+    "path": "benchmarks/orchestrator/src/lib.rs::finish [cfg(windows)]",
+    "reason": "Unix wait4 and Windows process APIs are mutually exclusive",
+    "verification": "Windows-native test and architecture-specific compile checks",
+    "issue": 12,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "Benchmark drivers",
+    "path": "tools/*.py, tools/*.sh, benchmarks/group/src/**",
+    "reason": "External measurement and regression drivers are separate from game coverage",
+    "verification": "Contract tests, isolated replay and transport benchmarks",
+    "issue": 12,
+    "review": "2027-03-16"
+  },
+  {
+    "component": "CI and development infrastructure",
+    "path": ".github/**, **/build.rs, **/*.gradle.kts",
+    "reason": "Workflow, schema generation and package declarations execute as build inputs",
+    "verification": "Workflow runs, locked builds, security analysis and advisory checks",
+    "issue": 9,
+    "review": "2027-03-16"
+  }
 ]

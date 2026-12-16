@@ -33,13 +33,15 @@ jobs:
           persist-credentials: false
       - run: cargo fmt -p windkiln-engine --check
       - run: cargo clippy -p windkiln-engine --locked --all-targets -- -D warnings
-      - run: cargo test -p windkiln-engine --locked
+      - run: cargo test --locked -p windkiln-engine -p windkiln-online
+      - if: runner.os == 'Windows'
+        run: cargo test --locked --manifest-path benchmarks/orchestrator/Cargo.toml --test windows
       - run: cargo run --release --locked -p windkiln-engine --bin windkiln-replay -- --seed 42 --ticks 600 --expect b9cdc4ad853cd39b
   coverage:
     strategy:
       fail-fast: false
       matrix:
-        group: [logic, rendering, server]
+        group: [logic, rendering, server, native]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,8 +57,10 @@ jobs:
       - if: matrix.group == 'logic'
         run: |
           tools/verify-coverage.sh engine Cargo.toml -p windkiln-engine
+          tools/verify-coverage.sh terrain benchmarks/terrain/Cargo.toml
           tools/verify-coverage.sh bench benchmarks/orchestrator/Cargo.toml
           tools/verify-coverage.sh mobile crates/mobile/Cargo.toml --test client
+          tools/verify-coverage.sh online Cargo.toml -p windkiln-online
           tools/verify-coverage.sh desktop clients/desktop/runtime/Cargo.toml
       - if: matrix.group == 'rendering'
         run: tools/verify-coverage.sh rendering Cargo.toml -p windkiln-rendering
@@ -65,6 +69,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y protobuf-compiler
           tools/verify-coverage.sh server server/Cargo.toml
+      - if: matrix.group == 'native'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y protobuf-compiler
+          tools/verify-coverage.sh native clients/desktop/online/Cargo.toml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -76,6 +85,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - run: |
           cargo test --locked --release --manifest-path benchmarks/terrain/Cargo.toml
           cargo test --locked --manifest-path benchmarks/orchestrator/Cargo.toml
@@ -84,12 +94,16 @@ jobs:
           benchmarks/orchestrator/target/release/windkiln-bench run 10 60000 target/release/windkiln-replay > smoke.json
           jq -e '.hash == "9d90a2e952a46e33"' smoke.json
           cargo tree --locked -e normal,build -p windkiln-engine > engine-tree.txt
+      - if: github.event_name == 'pull_request'
+        run: tools/compare-replay.sh HEAD^
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
         with:
           name: engine-smoke
           path: |
             smoke.json
             engine-tree.txt
+            target/process-comparison
   desktop:
     strategy:
       fail-fast: false
@@ -165,8 +179,12 @@ jobs:
           path: clients/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
   web:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [production, coverage]
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       BASE_PATH: /${{ github.event.repository.name }}/
       WINDKILN_SERVER_BIN: ${{ github.workspace }}/server/target/debug/windkiln-server
@@ -174,6 +192,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
@@ -205,19 +224,41 @@ jobs:
           npm run build
           npm run check
           npx playwright install --with-deps chromium
-          npm run test:e2e
+          archive=livekit_1.14.0_linux_amd64.tar.gz
+          curl -fsSL --retry 3 "https://github.com/livekit/livekit/releases/download/v1.14.0/$archive" -o "$RUNNER_TEMP/$archive"
+          echo "9e1e8fccab70d0b5c0c9a507e94d0935fa8aead7aeef9bb4140a1127a1af793b  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" livekit-server
+          export WINDKILN_TEST_LIVEKIT="$RUNNER_TEMP/livekit-server"
+          if [[ "${{ matrix.mode }}" == production ]]; then
+            npm run test:e2e
+          else
+            if [[ "${{ github.event_name }}" == pull_request ]] && git cat-file -e HEAD^:clients/web/coverage/baseline.json; then
+              git show HEAD^:clients/web/coverage/baseline.json > "$RUNNER_TEMP/old.json"
+              export WK_COVERAGE_BASE="$RUNNER_TEMP/old.json"
+            fi
+            npm run test:coverage
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: always() && matrix.mode == 'coverage'
+        with:
+          name: coverage-browser
+          include-hidden-files: true
+          path: |
+            clients/web/.astro/coverage/summary.json
+            clients/web/.astro/coverage/coverage.json
+            clients/web/.astro/coverage/tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure() && matrix.mode == 'production'
         with:
           name: web-failure
           path: clients/web/test-results
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: matrix.mode == 'production' && github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
           path: clients/web/dist
   publish:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: web
+    needs: verified
     runs-on: ubuntu-latest
     permissions:
       pages: write

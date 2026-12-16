@@ -74,6 +74,27 @@ fn replay_comparisons_keep_each_pair_balanced_and_reject_divergence() {
         s["wall_ms"] = 2.into();
     }
     rejected(&slower);
+    let mut graphics = report.clone();
+    graphics["display"] = "same panel".into();
+    graphics["sway"] = "same compositor".into();
+    for sample in graphics["variants"][0]["samples"].as_array_mut().unwrap() {
+        sample["submit_ms"] = serde_json::json!([10., 10., 10., 10.]);
+    }
+    save("ref", &graphics);
+    assert!(bench(&["compare", "ref", "ref"]).status.success());
+    let mut stalled = graphics.clone();
+    for sample in stalled["variants"][0]["samples"].as_array_mut().unwrap() {
+        sample["submit_ms"] = serde_json::json!([10., 10., 10., 30.]);
+    }
+    rejected(&stalled);
+    let mut different_display = graphics.clone();
+    different_display["display"] = "different panel".into();
+    rejected(&different_display);
+    let mut missing = graphics.clone();
+    missing["variants"][0]["samples"][1]["submit_ms"] = serde_json::json!([]);
+    rejected(&missing);
+    rejected(&report);
+    save("ref", &report);
     report["rig"] = "different".into();
     rejected(&report);
     script("b", "abcdabcdffff0000");

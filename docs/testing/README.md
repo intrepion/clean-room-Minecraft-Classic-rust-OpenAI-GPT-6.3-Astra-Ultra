@@ -24,3 +24,23 @@ For the first wind module trial, run `cargo mutants -p windkiln-engine --file cr
 ## Platform scope
 
 The default desktop-runtime coverage measures input, layout and replay. The window feature is tested separately through native builds and gameplay replays. Renderer coverage includes the GPU submission path in the denominator even on CPU-only runners. Its low initial coverage flags a real gap. Browser tests exercise the actual shader, WebAssembly bridge, screen controls, touch, offline cache and a portable save through Playwright. The screenshot check measures distinct plant and terracotta regions outside the interface. An empty or single-color canvas must fail. Extend to per-driver golden captures before qualifying a release.
+
+## Current gates
+
+Run the exact command arguments from the Verify workflow. A clean temporary target directory per package and metric prevents stale executables from contributing a second copy of a changed file. Compare each report to its own [floor](../../tools/coverage/), then compare proposed floors to the base branch. The line and branch compiler versions differ. Some targets also emit different branch denominators. The renderer's x86-64 Linux floor includes GPU submission branches that the local ARM64 compiler omitted.
+
+| Scope | Covered lines | Covered instrumented branches |
+|---|---:|---:|
+| Engine | 819 / 824 | 226 / 230 |
+| Prediction and challenge replay | 99 / 99 | 16 / 16 |
+| Mobile Rust API on a host without GPU surface | 114 / 114 | 18 / 18 |
+| Desktop input and menus | 194 / 195 | 26 / 26 |
+| Desktop networking | 217 / 251 | 51 / 72 |
+| Server | 780 / 828 | 126 / 162 |
+| Benchmark orchestrator | 232 / 241 | 49 / 62 |
+| Terrain experiment | 276 / 470 | 57 / 60 |
+| Rendering, Linux ARM64 | 262 / 708 | 150 / 166 |
+
+The web suite compares [per-file TypeScript floors](../../clients/web/coverage/baseline.json) from a separate instrumented build. The worker and site published to Pages always come from the production job. The 640 × 400 scene reference shows seed 42 at tick 30. A separate test compares the native and browser digest at tick 600. Review the actual screenshot and diff before accepting any new golden. The screenshot threshold allows 1.5% of pixels outside a per-pixel tolerance of 0.18.
+
+Android checks the JVM movement and file helpers with JaCoCo. SwiftPM checks the equivalent Swift source lines and branches when present. The Linux Swift toolchain did not export branch counters. These checks measure a defined subset of each app. Device-only behavior and exclusions are listed in [the register](exclusions.json). See the iOS and Android guides for remaining manual checks.

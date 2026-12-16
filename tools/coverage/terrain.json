@@ -1,0 +1,12 @@
+{
+  "benchmarks/terrain": {
+    "lines": [
+      276,
+      470
+    ],
+    "branches": [
+      57,
+      60
+    ]
+  }
+}

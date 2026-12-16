@@ -24,6 +24,19 @@ Walk across the bridge, follow the copper blocks from the windmill and place cop
 
 Install rustup, then run `cargo run --release --locked --manifest-path clients/desktop/raw-wgpu/Cargo.toml`. A local world needs no server. See the [browser instructions](CONTRIBUTING.md#play-in-a-browser) and [optional group server](server/README.md).
 
+## More ways to play
+
+- In the browser, pause and choose **Blueprints**. Aim at two opposite corners or type their coordinates. Copy, rotate and paste a selection of up to 4,096 cells. Pasting copies air as well. Keep a backup before large edits. You can undo eight batches in the open garden.
+- Choose **Mill challenge** for a timed run. You have one copper placement to light all three lamps in 60 seconds. The original garden returns afterward. If you connect to a group, use **Submit replay** to share the run. The server verifies it before posting a time.
+- To build with friends, use the [group server guide](server/README.md). Browser players can upload, restore and share gardens. Desktop players can [join over HTTP/2](clients/desktop/online/README.md). Optional encrypted voice is available in the browser during shared play.
+
+| Platform | What you can run |
+|---|---|
+| [Web](clients/web) | Offline play after first load, export, touch input, blueprints, challenge, group services and voice |
+| [Windows, macOS and Linux](CONTRIBUTING.md#client-matrix) | Offline local play with six interfaces, plus optional shared play |
+| [iOS](clients/ios) and [Android](clients/android) | Native controls, offline garden and local save |
+| [Server](server) | Invited groups, versioned saves, challenges, multiplayer and optional voice grants |
+
 ## Project status
 
 Run `cargo run --release --locked -p windkiln-engine --bin windkiln-replay` to play back the first windmill solution headlessly.

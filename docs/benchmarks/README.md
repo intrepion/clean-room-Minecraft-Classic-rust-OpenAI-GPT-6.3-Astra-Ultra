@@ -66,3 +66,13 @@ WINDKILN_RIG=local-software-gl python3 tools/desktop_bench.py --runs 12 --frames
 ```
 
 See [terrain measurements](../../benchmarks/terrain/README.md) for six encodings and three meshing strategies on four fixtures. Keep dense active blocks and direct visible faces while testing separate compression for idle chunks.
+
+## Regression checks
+
+Run `tools/compare-replay.sh main` from a feature branch with a local main ref. The script builds two release binaries against their own locked sources and gives them 12 paired launches of 600,000 ticks each, rotating their order. Both must finish with the same digest. Inspect target/process-comparison for raw JSON. On hosted pull request runners, size increases above 5% fail verification and timing or memory flags produce warnings. Local comparisons fail if any checked limit is exceeded.
+
+For desktop reports, the comparison also checks the median and p95 submission interval from each launch. It compares launch-level observations, keeping correlated frames together. The rig, display, compositor and workload must match. On Windows the external observer sums kernel and user time and records peak working-set bytes for the direct child. A missing OS counter is reported as null.
+
+## Sixteen builders
+
+Three [loopback trials](../../benchmarks/group/README.md) with temporary SQLite databases verified 5,632 deliveries each, including warm-up. For 320 measured edits per trial, the author's p95 acknowledgement time was 41.91–42.08 ms. The last peer's p95 was 54.60–55.66 ms. Server CPU time was 3.46–3.56% of one core during each measured window. These are serialized edits with all clients on one machine. Network delay, simultaneous bursts, world generation and audio forwarding need separate workloads.

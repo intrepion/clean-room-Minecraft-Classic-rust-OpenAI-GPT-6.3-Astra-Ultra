@@ -81,7 +81,32 @@ fn series(v: &Value, key: &str) -> Outcome<Vec<f64>> {
         .collect()
 }
 
+// Each launch contributes one percentile. Treating every frame as an
+// independent trial would overstate confidence for correlated stalls.
+fn frames(v: &Value, percentile: &str) -> Outcome<Vec<f64>> {
+    let samples = v["samples"].as_array().ok_or("missing observations")?;
+    if samples.iter().all(|s| s.get("submit_ms").is_none()) {
+        return Ok(Vec::new());
+    }
+    samples
+        .iter()
+        .map(|s| {
+            let values = s["submit_ms"]
+                .as_array()
+                .ok_or("incomplete frame trace")?
+                .iter()
+                .map(|t| t.as_f64().filter(|n| *n > 0.).ok_or("invalid interval"))
+                .collect::<Result<Vec<_>, _>>()?;
+            let stats = summary(&values).ok_or("empty trace")?;
+            Ok(stats[percentile].as_f64().unwrap())
+        })
+        .collect()
+}
+
 fn compare(base: Value, head: Value) -> Outcome<()> {
+    if base["display"] != head["display"] || base["sway"] != head["sway"] {
+        return Err("incomparable display or compositor".into());
+    }
     for key in [
         "schema", "workload", "seed", "ticks", "hash", "host", "rig", "rustc",
     ] {
@@ -111,6 +136,20 @@ fn compare(base: Value, head: Value) -> Outcome<()> {
             }
             if regression(&a, &b, 0.05, floor).ok_or("missing data or fewer than ten runs")? {
                 return Err(format!("{} regressed on {metric}", old["binary"]).into());
+            }
+        }
+        for percentile in ["median", "p95"] {
+            let a = frames(old, percentile)?;
+            let b = frames(new, percentile)?;
+            if a.is_empty() && b.is_empty() {
+                continue;
+            }
+            if regression(&a, &b, 0.05, 0.2).ok_or("missing trace or fewer than ten runs")? {
+                return Err(format!(
+                    "{} regressed on {percentile} submission interval",
+                    old["binary"]
+                )
+                .into());
             }
         }
         if new["bytes"].as_f64().ok_or("missing size")?

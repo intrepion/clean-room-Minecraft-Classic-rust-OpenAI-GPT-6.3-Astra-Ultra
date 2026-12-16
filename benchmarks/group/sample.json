@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "rig": "local-m1-pro-arm64-linux",
+  "kernel": "7.3.0-11-1-ARCH",
+  "logical_cpus": 10,
+  "clock_ticks_per_second": 100,
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "protoc": "libprotoc 36.1",
+  "profile": "release",
+  "binary_sha256": {
+    "windkiln-server": "a756d5c001d42d97ea22ff91d375570507bcdbe207a2e5744768cad1cdcd38ea",
+    "windkiln-group": "ca63da53dd52df4b0c9af6ec3c6a07ea1aa6b45d9ced0a05df38b34ddd414599"
+  },
+  "isolated_cpu": false,
+  "rows": [
+    {
+      "ack_us": {
+        "p50": 3916,
+        "p95": 41908,
+        "p99": 43266
+      },
+      "arch": "aarch64",
+      "digest": "de2b88f5152dbf3d",
+      "edits_per_second": 35.43529458738879,
+      "initial_digest": "de2b88f5152dbf3d",
+      "os": "linux",
+      "players": 16,
+      "publish_us": {
+        "p50": 41460,
+        "p95": 54600,
+        "p99": 56835
+      },
+      "revision": 353,
+      "samples": 320,
+      "seed": 42,
+      "server_cpu_percent_one_core": 3.5435294587388793,
+      "server_cpu_seconds": 0.32,
+      "transport": "connect-h2-loopback",
+      "verified_deliveries": 5632,
+      "wall_seconds": 9.030544369,
+      "warmup": 32,
+      "workload": "garden-group-v1"
+    },
+    {
+      "ack_us": {
+        "p50": 4180,
+        "p95": 42080,
+        "p99": 43008
+      },
+      "arch": "aarch64",
+      "digest": "de2b88f5152dbf3d",
+      "edits_per_second": 35.746594687426374,
+      "initial_digest": "de2b88f5152dbf3d",
+      "os": "linux",
+      "players": 16,
+      "publish_us": {
+        "p50": 41071,
+        "p95": 55657,
+        "p99": 57815
+      },
+      "revision": 353,
+      "samples": 320,
+      "seed": 42,
+      "server_cpu_percent_one_core": 3.46295136034443,
+      "server_cpu_seconds": 0.31,
+      "transport": "connect-h2-loopback",
+      "verified_deliveries": 5632,
+      "wall_seconds": 8.951901651,
+      "warmup": 32,
+      "workload": "garden-group-v1"
+    },
+    {
+      "ack_us": {
+        "p50": 3144,
+        "p95": 42021,
+        "p99": 42570
+      },
+      "arch": "aarch64",
+      "digest": "de2b88f5152dbf3d",
+      "edits_per_second": 35.58966926191707,
+      "initial_digest": "de2b88f5152dbf3d",
+      "os": "linux",
+      "players": 16,
+      "publish_us": {
+        "p50": 41139,
+        "p95": 54768,
+        "p99": 57369
+      },
+      "revision": 353,
+      "samples": 320,
+      "seed": 42,
+      "server_cpu_percent_one_core": 3.5589669261917063,
+      "server_cpu_seconds": 0.32,
+      "transport": "connect-h2-loopback",
+      "verified_deliveries": 5632,
+      "wall_seconds": 8.991373245,
+      "warmup": 32,
+      "workload": "garden-group-v1"
+    }
+  ]
+}

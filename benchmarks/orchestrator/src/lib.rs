@@ -97,7 +97,55 @@ fn finish(child: &mut Child) -> io::Result<Usage> {
     }
 }
 
-#[cfg(not(unix))]
+// GetProcessTimes returns a pair of 32-bit words counting 100 ns units.
+#[cfg(any(windows, test))]
+fn filetime_ms(high: u32, low: u32) -> f64 {
+    ((u64::from(high) << 32) | u64::from(low)) as f64 / 10_000.
+}
+
+#[cfg(windows)]
+fn finish(child: &mut Child) -> io::Result<Usage> {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::{
+        Foundation::FILETIME,
+        System::{
+            ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS},
+            Threading::GetProcessTimes,
+        },
+    };
+
+    let status = child.wait()?;
+    let handle = child.as_raw_handle();
+    let [mut created, mut exited, mut kernel, mut user] = [FILETIME::default(); 4];
+    // SAFETY: Child still owns the process handle after wait. All four
+    // FILETIMEs are distinct writable outputs for this synchronous call.
+    let times =
+        unsafe { GetProcessTimes(handle, &mut created, &mut exited, &mut kernel, &mut user) };
+    let cpu = (times != 0).then(|| {
+        filetime_ms(kernel.dwHighDateTime, kernel.dwLowDateTime)
+            + filetime_ms(user.dwHighDateTime, user.dwLowDateTime)
+    });
+
+    let size = size_of::<PROCESS_MEMORY_COUNTERS>() as u32;
+    let mut counters = PROCESS_MEMORY_COUNTERS {
+        cb: size,
+        ..Default::default()
+    };
+    // SAFETY: The same borrowed handle remains open and size is the exact
+    // length of the writable output structure. PeakWorkingSetSize is in bytes.
+    let memory = unsafe { K32GetProcessMemoryInfo(handle, &mut counters, size) };
+    let rss = (memory != 0).then_some(counters.PeakWorkingSetSize as u64);
+    Ok((status, cpu, rss))
+}
+
+#[cfg(not(any(unix, windows)))]
 fn finish(child: &mut Child) -> io::Result<Usage> {
     Ok((child.wait()?, None, None))
+}
+
+#[test]
+fn windows_file_times_preserve_fractional_milliseconds_and_upper_word() {
+    assert_eq!(filetime_ms(0, 1), 0.0001);
+    assert_eq!(filetime_ms(0, 10_000_000), 1_000.);
+    assert_eq!(filetime_ms(1, 2_704), 429_497.);
 }
