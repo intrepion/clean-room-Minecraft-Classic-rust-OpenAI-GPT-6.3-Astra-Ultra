@@ -24,6 +24,7 @@ class CoverageContract(TestCase):
         raw = {"data": [{"files": [file("/repo/crates/engine/src/lib.rs", 3),
                                   file("/repo/crates/engine/src/world.rs", 4),
                                   file("/repo/crates/engine/tests/unit.rs", 4),
+                                  file("/repo/crates/engine/src/../../shared_tests.rs", 4),
                                   file("/repo/crates/engine-extra/src/lib.rs", 4)]}]}
         self.assertEqual(summarize(raw, "/repo", ["crates/engine"], "lines"),
                          {"crates/engine": {"lines": [7, 8]}})

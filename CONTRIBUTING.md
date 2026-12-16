@@ -97,3 +97,9 @@ npm run test:coverage
 ```
 
 The web compiler stays at TypeScript 6.0.3 while @astrojs/check 0.9.12 supports major versions 5 and 6. Node and its type definitions use the 26 LTS line. Recheck peer requirements on upgrade. Run tests with the compiler recorded in the lockfile. See [coverage methodology](docs/testing/README.md) for alternative test builds and exclusions.
+
+## Local desktop package
+
+Run `python3 tools/bundle.py` at the root with Python 3.11 or newer. Use a clean checkout, a native Rust target and the default release settings. The script builds the raw wgpu client and creates an unsigned ZIP and SHA-256 sidecar under target/distribution. Extract the archive into a writable folder before starting the application. F5 writes windkiln.wkiln in the current directory.
+
+The ZIP includes checksums for each file, the repository license and attribution, and a dependency inventory of normal and build dependencies with their Cargo checksums, declared licenses, upstream URLs and bundled notices. The JSON graph covers the Rust build on that host. OS libraries and graphics drivers must be tracked separately. Packaging sorts the files and fixes ZIP timestamps. Reproducible archives still depend on identical executable and input bytes. Before publishing a signed release, review dependencies and device compatibility. The Verify workflow builds unsigned packages on Linux, Windows, Intel Mac and Apple Silicon. See the [notice sources](tools/notices/README.md) for crates distributed without their own license file.

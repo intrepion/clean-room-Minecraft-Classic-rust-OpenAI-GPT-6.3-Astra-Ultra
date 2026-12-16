@@ -1,9 +1,12 @@
+#[path = "../../check_panel.rs"]
+mod contract;
 use windkiln_desktop::{Desktop, Menu, Overlay};
 use windkiln_slint::SlintPanel;
 
 #[test]
 fn menu_and_play_status_match_the_shared_hit_regions() {
     let mut ui = SlintPanel::create().unwrap();
+    contract::check_panel(&mut ui);
     let mut app = Desktop::new(42, None);
     for menu in [Menu::Title, Menu::Playing, Menu::Palette, Menu::Paused] {
         app.menu = menu;

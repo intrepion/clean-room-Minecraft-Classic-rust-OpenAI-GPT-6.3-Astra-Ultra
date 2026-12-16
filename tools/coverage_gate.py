@@ -23,7 +23,7 @@ def summarize(raw, root, components, metric):
     for group in raw["data"]:
         for file in group["files"]:
             for component in components:
-                if not Path(file["filename"]).is_relative_to(Path(root) / component / "src"):
+                if not Path(file["filename"]).resolve().is_relative_to((Path(root) / component / "src").resolve()):
                     continue
                 entry = file["summary"][metric]
                 values = totals.setdefault(component, {metric: [0, 0]})[metric]

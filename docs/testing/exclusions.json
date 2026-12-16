@@ -26,8 +26,8 @@
   {
     "component": "Desktop overlays",
     "path": "clients/desktop/*/src/main.rs",
-    "reason": "Platform and toolkit loops require graphical sessions and host fonts",
-    "verification": "Native replay across all six and offscreen panel tests, optional adapter tests on suitable devices",
+    "reason": "The six overlays have separate scheduled line and branch gates. Opening the OS window in main needs a window manager. Unreached entry lines stay in the denominator.",
+    "verification": "Identical release replays, screen transitions and independent toolkit reports. Run GPUI pixel tests with a wgpu adapter and fonts.",
     "issue": 5,
     "review": "2027-03-16"
   },

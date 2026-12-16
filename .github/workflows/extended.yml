@@ -37,6 +37,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ${{ matrix.ui }}
@@ -75,3 +78,31 @@ jobs:
         with:
           name: group-smoke
           path: group.json
+  overlay-coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        ui: [raw-wgpu, no-ui, egui, iced, slint, gpui]
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+        with:
+          tool: cargo-llvm-cov@0.9.4
+      - run: rustup toolchain install nightly-2026-12-16 --profile minimal --component llvm-tools-preview
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-dejavu-core mesa-vulkan-drivers libxkbcommon-dev
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          tools/verify-coverage.sh ${{ matrix.ui }} clients/desktop/${{ matrix.ui }}/Cargo.toml -- --include-ignored
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: coverage-${{ matrix.ui }}
+          path: target/coverage

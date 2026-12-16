@@ -151,3 +151,12 @@ mod tests {
         assert!(overlay.bitmap().unwrap().pixels != start);
     }
 }
+
+#[cfg(test)]
+#[path = "../../check_panel.rs"]
+mod contract;
+
+#[test]
+fn panels_follow_screen_changes_and_reuse_unchanged_pixels() {
+    contract::check_panel(&mut Iced::new());
+}

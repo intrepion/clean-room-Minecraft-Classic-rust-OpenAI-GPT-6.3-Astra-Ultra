@@ -198,3 +198,12 @@ mod tests {
         assert_eq!(&image.pixels[i..i + 4], &[52, 200, 170, 255]);
     }
 }
+
+#[cfg(test)]
+#[path = "../../check_panel.rs"]
+mod contract;
+
+#[test]
+fn panels_follow_screen_changes_and_reuse_unchanged_pixels() {
+    contract::check_panel(&mut Egui::default());
+}

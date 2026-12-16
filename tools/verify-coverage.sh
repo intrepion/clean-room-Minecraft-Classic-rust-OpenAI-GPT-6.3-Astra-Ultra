@@ -18,7 +18,7 @@ for metric in lines branches; do
     options=(--branch)
   fi
   report="target/coverage/$id-$metric.json"
-  cargo "${toolchain[@]}" llvm-cov --no-clean --locked --manifest-path "$manifest" "$@" \
-    "${options[@]}" --json --summary-only --output-path "$report"
+  cargo "${toolchain[@]}" llvm-cov --no-clean --locked --manifest-path "$manifest" \
+    "${options[@]}" --json --summary-only --output-path "$report" "$@"
   python3 tools/coverage_gate.py "tools/coverage/$id.json" "$report" --metric "$metric"
 done

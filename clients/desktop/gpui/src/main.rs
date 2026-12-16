@@ -203,3 +203,13 @@ fn all_palette_buttons_are_painted_at_their_click_destinations() {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "../../check_panel.rs"]
+mod contract;
+
+#[test]
+#[ignore = "requires a wgpu adapter and host fonts"]
+fn panels_follow_screen_changes_and_reuse_unchanged_pixels() {
+    contract::check_panel(&mut Gpui::new().unwrap());
+}

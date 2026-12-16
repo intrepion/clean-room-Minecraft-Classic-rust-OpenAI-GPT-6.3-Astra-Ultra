@@ -44,3 +44,18 @@ Run the exact command arguments from the Verify workflow. A clean temporary targ
 The web suite compares [per-file TypeScript floors](../../clients/web/coverage/baseline.json) from a separate instrumented build. The worker and site published to Pages always come from the production job. The 640 × 400 scene reference shows seed 42 at tick 30. A separate test compares the native and browser digest at tick 600. Review the actual screenshot and diff before accepting any new golden. The screenshot threshold allows 1.5% of pixels outside a per-pixel tolerance of 0.18.
 
 Android checks the JVM movement and file helpers with JaCoCo. SwiftPM checks the equivalent Swift source lines and branches when present. The Linux Swift toolchain did not export branch counters. These checks measure a defined subset of each app. Device-only behavior and exclusions are listed in [the register](exclusions.json). See the iOS and Android guides for remaining manual checks.
+
+## Interface tests
+
+Each desktop executable has a separate baseline. The scheduled and manual Extended tests workflow checks all six on Linux, including the explicitly requested GPUI adapter tests. Unit tests compiled into the application source contribute to the Rust counters. Shared test helpers and integration tests outside src are excluded after normalizing paths.
+
+| Desktop overlay | Lines | Branches |
+|---|---:|---:|
+| no-ui | 13 / 16 | None emitted |
+| raw-wgpu | 18 / 21 | None emitted |
+| egui | 152 / 157 | 14 / 16 |
+| GPUI | 156 / 167 | 10 / 12 |
+| Slint | 68 / 74 | 2 / 2 |
+| Iced | 111 / 114 | 8 / 8 |
+
+The shared panel test paints the title, game, pause and block picker at 1280 × 720 and 640 × 480. It checks pixel buffer dimensions, placement, visible content, unchanged repaints and world state. It runs outside the release timing experiments.

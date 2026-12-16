@@ -129,8 +129,33 @@ jobs:
           cargo test --locked -p windkiln-rendering
           cargo test --manifest-path clients/desktop/runtime/Cargo.toml --locked
           for client in raw-wgpu no-ui; do
+            cargo test --manifest-path clients/desktop/$client/Cargo.toml --locked
             cargo build --manifest-path clients/desktop/$client/Cargo.toml --locked
           done
+  desktop-package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26, macos-26-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: package
+          workspaces: clients/desktop/raw-wgpu
+      - run: python tools/bundle.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windkiln-${{ matrix.os }}
+          path: target/distribution
+          if-no-files-found: error
   ios:
     runs-on: macos-26
     timeout-minutes: 35
@@ -273,7 +298,7 @@ jobs:
     name: Windkiln verification
     runs-on: ubuntu-latest
     if: always()
-    needs: [contracts, replay, coverage, smoke-benchmark, desktop, web, ios, android]
+    needs: [contracts, replay, coverage, smoke-benchmark, desktop, desktop-package, web, ios, android]
     steps:
       - env:
           JOBS: ${{ toJSON(needs) }}
