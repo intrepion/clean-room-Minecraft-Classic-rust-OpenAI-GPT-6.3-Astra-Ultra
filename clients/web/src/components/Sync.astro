@@ -2,6 +2,7 @@
 import Cloud from '@lucide/astro/icons/cloud';
 import Upload from '@lucide/astro/icons/cloud-upload';
 import Download from '@lucide/astro/icons/cloud-download';
+import Group from '@lucide/astro/icons/users';
 import X from '@lucide/astro/icons/x';
 ---
 <dialog id="sync" aria-labelledby="sync-title">
@@ -16,10 +17,12 @@ import X from '@lucide/astro/icons/x';
   <section id="sync-online" hidden>
     <p id="sync-server"></p>
     <label>World ID<input id="sync-id" required maxlength="80" value="garden" pattern="[a-zA-Z0-9_\-]+" /></label>
-    <p>Everyone in this group can open uploaded worlds. Conflicting versions are saved separately. Opening a copy keeps your original.</p>
+    <p>Join live to share movement and edits in this group. Opening a world keeps your original. Conflicting uploads are saved separately.</p>
     <div class="sync-actions">
       <button class="key primary" id="sync-upload"><Upload/>Upload world</button>
       <button class="key" id="sync-download"><Download/>Open a copy</button>
+      <button class="key primary" id="sync-join"><Group/>Join live</button>
+      <button class="key" id="sync-leave" hidden>Leave live</button>
     </div>
     <details id="sync-invites">
       <summary>Pair another device or invite someone</summary>

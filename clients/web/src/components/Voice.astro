@@ -1,0 +1,32 @@
+---
+import X from '@lucide/astro/icons/x';
+import Mic from '@lucide/astro/icons/mic';
+---
+<dialog id="voice" aria-labelledby="voice-title">
+  <button class="close" data-close aria-label="Close"><X/></button>
+  <h2 id="voice-title"><Mic/>Private voice</h2>
+  <form id="voice-form" autocomplete="off">
+    <p>Share a new key with your group over a separate trusted channel. Check it together before joining. Anyone with the key and room access can listen.</p>
+    <label>Group key<input id="voice-key" spellcheck="false" required minlength="64" maxlength="64" pattern="[0-9a-f]{64}" placeholder="64 hexadecimal characters" /></label>
+    <button type="button" id="voice-generate">Generate a key</button>
+    <p>Joining opens your microphone. Hold V or the talk button during play to speak. Leave to release your microphone.</p>
+    <button class="key primary">Join encrypted voice</button>
+  </form>
+  <section id="voice-controls" hidden>
+    <label><input type="checkbox" id="nearby" checked /> Listen to nearby players only</label>
+    <p>Nearby listening fades out at 24 blocks. Others can still hear you across the world.</p>
+    <label><input type="checkbox" id="deafen"/> Mute all incoming audio</label>
+    <div id="listeners"></div>
+    <button class="key" id="voice-leave">Leave voice</button>
+  </section>
+  <p id="voice-status" role="status"></p>
+</dialog>
+<style>
+  #voice-key { width: 100%; padding: .6rem; border: 2px solid var(--edge); border-radius: .7rem; }
+  #voice-generate { color: var(--ocean); text-decoration: underline; margin: .5rem 0; }
+  #listeners { margin: 1rem 0; }
+  #listeners :global(label) { display: flex; justify-content: space-between; align-items: center; gap: .8rem; }
+  #listeners :global(input) { flex: 1; }
+  #voice-status { font-weight: 800; margin-bottom: 0; }
+  :global(#talk[aria-pressed=true]) { background: #ac391e; }
+</style>

@@ -12,8 +12,12 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
-    // Keep JNI names unchanged. Rust resolves them from the package and class.
-    buildTypes { release { isMinifyEnabled = false } }
+    testCoverage { jacocoVersion = "0.8.16" }
+    buildTypes {
+        debug { enableUnitTestCoverage = true }
+        // Keep JNI names unchanged. Rust resolves them from the package and class.
+        release { isMinifyEnabled = false }
+    }
 }
 
 dependencies { testImplementation("junit:junit:4.13.2") }

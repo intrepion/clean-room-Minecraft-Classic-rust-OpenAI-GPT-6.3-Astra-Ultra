@@ -8,6 +8,27 @@ import org.junit.Test
 
 class GardenFileTest {
     @Test
+    fun emptyAndOversizedInputsCannotReplaceASave() {
+        val dir = Files.createTempDirectory("windkiln")
+        try {
+            val path = dir.resolve("garden.wkiln")
+            val file = GardenFile(path)
+            assertTrue(file.restore { false })
+            file.write(byteArrayOf())
+            assertFalse(Files.exists(path))
+            for (size in listOf(0, 1_048_577)) {
+                val data = ByteArray(size)
+                Files.write(path, data)
+                assertFalse(file.restore { error("Invalid size reached the decoder") })
+                file.write(byteArrayOf(1))
+                assertArrayEquals(data, Files.readAllBytes(path))
+            }
+        } finally {
+            dir.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
     fun aRejectedSnapshotSurvivesTheNextAutosave() {
         val dir = Files.createTempDirectory("windkiln")
         try {

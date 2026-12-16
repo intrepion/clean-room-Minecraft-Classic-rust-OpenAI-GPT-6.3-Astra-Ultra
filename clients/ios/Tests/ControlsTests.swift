@@ -29,3 +29,24 @@ import Testing
     try reopened.save(Data([5]))
     #expect(try Data(contentsOf: path) == Data([5]))
 }
+
+@Test func invalidSizesNeverReachTheDecoder() throws {
+    let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: path) }
+    var storage = GardenFile(url: path)
+    let new = try storage.restore { _ in false }
+    #expect(new)
+    try storage.save(Data())
+    #expect(!FileManager.default.fileExists(atPath: path.path))
+    for size in [0, 1_048_577] {
+        let data = Data(count: size)
+        try data.write(to: path)
+        let accepted = try storage.restore { _ in
+            Issue.record("Invalid size reached the decoder")
+            return false
+        }
+        #expect(!accepted)
+        try storage.save(Data([2]))
+        #expect(try Data(contentsOf: path) == data)
+    }
+}

@@ -1,6 +1,9 @@
 import { get } from './tools';
 
-type Session = { token: string; deviceId: string; role: string };
+import { multiplayer, type Session } from './live';
+import { setupVoice } from './voice';
+import type { Game } from './renderer';
+
 type Saved = { worldId: string; revision: string; forked?: boolean };
 type Snapshot = Saved & { data: string };
 
@@ -26,8 +29,8 @@ function encode(bytes: Uint8Array) {
 
 // Credentials live only in this page. Revisions are specific to both the
 // local save and remote world, so switching saves cannot reuse a stale base.
-export function setupSync(current: () => Uint8Array, load: (data: Uint8Array, name: string) => void,
-                          localId: () => string = () => '') {
+export function setupSync(game: Game, load: (data: Uint8Array, name: string) => void,
+                          localId: () => string, tip: (message: string) => void) {
   const dialog = get<HTMLDialogElement>('sync');
   const login = get<HTMLFormElement>('sync-login');
   const input = (name: string) => get<HTMLInputElement>('sync-' + name);
@@ -48,12 +51,27 @@ export function setupSync(current: () => Uint8Array, load: (data: Uint8Array, na
     const res = await fetch(base + '/windkiln.v1.Garden/' + method, {
       method: 'POST', cache: 'no-store', credentials: 'omit', redirect: 'error',
       referrerPolicy: 'no-referrer', headers, body: JSON.stringify(body),
-      signal: AbortSignal.any([pending!.signal, AbortSignal.timeout(15000)]),
+      signal: pending ? AbortSignal.any([pending.signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
     });
     const response = await res.json();
     if (!res.ok) throw new Error(response.message || 'This server rejected the request.');
     return response as T;
   }
+
+  const voice = setupVoice(() => rpc<{url: string; token: string}>('Voice', {worldId: world.value}));
+  const live = multiplayer(game, load, tip, voice, (active, notice) => {
+    world.readOnly = active;
+    get('sync-upload').hidden = active || session?.role === 'visitor';
+    get('sync-download').hidden = active;
+    get('sync-join').hidden = active;
+    get('sync-leave').hidden = !active;
+    status.textContent = notice;
+  });
+  get('sync-join').onclick = () => {
+    if (!world.reportValidity() || !session) return;
+    void run(() => live.join(base, session!, world.value, pending!.signal));
+  };
+  get('sync-leave').onclick = () => live.leave();
 
   async function run(work: () => Promise<void>) {
     if (pending) return;
@@ -104,7 +122,7 @@ export function setupSync(current: () => Uint8Array, load: (data: Uint8Array, na
     if (!world.reportValidity()) return;
     void run(async () => {
       const saved = await rpc<Saved>('Save', {
-        worldId: world.value, baseRevision: revisions.get(key(world.value)) ?? '0', data: encode(current()),
+        worldId: world.value, baseRevision: revisions.get(key(world.value)) ?? '0', data: encode(game.save()),
       });
       world.value = saved.worldId;
       revisions.set(key(saved.worldId), saved.revision);
@@ -135,6 +153,7 @@ export function setupSync(current: () => Uint8Array, load: (data: Uint8Array, na
   input('code').onclick = () => input('code').select();
   get('sync-disconnect').onclick = () => void run(async () => {
     await rpc('Revoke', { deviceId: session!.deviceId });
+    live.disconnect();
     session = undefined;
     revisions.clear();
     login.hidden = false;
@@ -143,4 +162,8 @@ export function setupSync(current: () => Uint8Array, load: (data: Uint8Array, na
     input('code').value = '';
     status.textContent = 'Disconnected. A new invitation is needed to reconnect.';
   });
+  return {
+    rpc, role: () => session?.role, live: () => !!live.currentWorld(),
+    leave: live.leave, flush: live.flush, handleEdit: live.handleEdit,
+  };
 }

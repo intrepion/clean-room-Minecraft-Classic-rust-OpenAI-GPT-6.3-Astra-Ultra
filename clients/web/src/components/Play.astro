@@ -1,4 +1,10 @@
 ---
+import Compass from "@lucide/astro/icons/drafting-compass";
+import Blueprints from "./Blueprints.astro";
+import Voice from './Voice.astro';
+import Mic from '@lucide/astro/icons/mic';
+import Trophy from '@lucide/astro/icons/trophy';
+import Challenge from './Challenge.astro';
 import Pause from '@lucide/astro/icons/pause';
 import Touch from "./Touch.astro";
 import Play from '@lucide/astro/icons/play';
@@ -22,6 +28,9 @@ import '../styles/play.css';
     <button id="pause" aria-label="Pause" title="Pause (Esc)" class="key icon"><Pause fill="currentColor"/></button>
     <div class="chip"><Lamp/><span id="lit"></span></div>
     <span id="flight" class="chip" hidden><Feather/>Flying</span>
+    <span id="live-state" class="chip" hidden></span>
+    <button id="talk" hidden class="chip" style="touch-action:none" aria-pressed="false">Hold V to talk</button>
+    <span id="speaking" class="chip" hidden></span>
     <span id="position" class="chip" hidden></span>
   </div>
   <Touch/>
@@ -40,14 +49,20 @@ import '../styles/play.css';
   <p id="world-name"></p>
   <button class="key primary" id="resume"><Play fill="currentColor"/>Resume</button>
   <button class="key" id="respawn"><Rotate/>Respawn</button>
+  <button class="key" id="open-blueprints"><Compass/>Blueprints</button>
   <button class="key" data-open="help"><Help/>How to play</button>
   <button class="key" data-open="settings"><Cogs/>Settings</button>
   <button class="key" id="export"><Download/>Export file</button>
   <button class="key" id="open-sync" data-open="sync"><Cloud/>World sync</button>
+  <button class="key" id="open-voice" data-open="voice" hidden><Mic/>Private voice</button>
+  <button class="key" id="open-challenge" data-open="challenge"><Trophy/>Mill challenge</button>
   <button class="key" id="quit"><Home/>Save and quit</button>
   <p id="save-state" role="status"></p>
 </dialog>
+<Blueprints/>
 <Sync/>
+<Voice/>
+<Challenge/>
 <dialog id="inventory" aria-labelledby="inventory-title">
   <button data-close class="close" aria-label="Close"><Close/></button>
   <h2 id="inventory-title"><Blocks/>Blocks</h2>

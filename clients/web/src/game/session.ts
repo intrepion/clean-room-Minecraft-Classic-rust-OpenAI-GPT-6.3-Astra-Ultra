@@ -1,4 +1,6 @@
-import { setupSync } from "./sync";
+import { setupBlueprints } from "./blueprints";
+import { setupSync } from './sync';
+import { setupChallenge } from './challenge';
 import { controls } from './controls';
 import { initialBelt, names } from './materials';
 import { get, chime, preferences } from './tools';
@@ -50,14 +52,14 @@ export function session(game: Game) {
   }
 
   function select(index: number) {
-    if (!current) return;
+    if (!current || challenge.running()) return;
     selected = index;
     game.select(current.belt[selected]);
     showBelt();
   }
 
   function pick(id: number) {
-    if (!id || !current) return;
+    if (!id || !current || challenge.running()) return;
     const existing = current.belt.indexOf(id);
     if (existing >= 0) return select(existing);
     current.belt[selected] = id;
@@ -66,18 +68,24 @@ export function session(game: Game) {
 
   function pause() {
     if (!active()) return;
+    if (challenge.running()) return challenge.stop();
     pauseMenu.showModal();
     input.stop();
     void save();
   }
 
   function browse() {
-    if (!active()) return;
+    if (!active() || challenge.running()) return;
     inventory.showModal();
     input.stop();
   }
 
   function edit(type: 'undo' | 'redo' | 'place' | 'remove') {
+    if (challenge.running()) {
+      if (type === 'place') game.edit(true);
+      return;
+    }
+    if (synced.handleEdit(type)) return;
     const changed = type === 'undo' || type === 'redo' ? game[type]() : game.edit(type === 'place');
     if (changed) {
       chime(type === 'remove' ? 174 : 266);
@@ -90,7 +98,7 @@ export function session(game: Game) {
   const input = controls(game, { active, pause, select, pick, edit, tip, inventory: browse });
 
   async function save() {
-    if (!current) return false;
+    if (!current || challenge.running()) return false;
     const snapshot = current;
     snapshot.data = game.save();
     snapshot.updated = Date.now();
@@ -112,6 +120,7 @@ export function session(game: Game) {
     if (data) game.load(data);
     else if (saved) game.load(saved.data);
     else game.reset(seed);
+    resetBlueprints();
     current = saved ?? {
       id: crypto.getRandomValues(new Uint32Array(4)).join('-'), name, seed: game.seed(), belt: [...initialBelt], updated: Date.now(), data: game.save(),
     };
@@ -133,7 +142,10 @@ export function session(game: Game) {
     void save();
   }
 
-  setupSync(() => game.save(), (data, name) => enter(name, 42, undefined, data), () => current?.id ?? "");
+  const synced = setupSync(game, (data, name) => enter(name, 42, undefined, data),
+    () => current?.id ?? '', tip);
+  const challenge = setupChallenge(game, synced, input);
+  const resetBlueprints = setupBlueprints(game, () => !synced.live() && !challenge.running(), save);
   get('export').onclick = () => {
     if (current) download(game.save(), current.name);
   };
@@ -207,6 +219,7 @@ export function session(game: Game) {
   };
   get('quit').onclick = async () => {
     if (!await save() && !confirm('Your changes could not be saved. Leave anyway?')) return;
+    synced.leave();
     current = undefined;
     pauseMenu.close();
     input.stop();
@@ -218,7 +231,7 @@ export function session(game: Game) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
   });
-  window.addEventListener('pagehide', () => { void save(); });
+  window.addEventListener('pagehide', () => { synced.leave(); void save(); });
   window.setInterval(() => { if (active()) void save(); }, 8000);
 
   let last = performance.now();
@@ -237,6 +250,8 @@ export function session(game: Game) {
     if (preferences.coordinates) {
       get('position').textContent = [...game.position().slice(0, 3)].map(Math.floor).join(' · ');
     }
+    if (challenge.running()) return challenge.update();
+    synced.flush();
     const lit = game.lamps();
     if (lit !== previousLamps || !get('lit').textContent) {
       get('lit').textContent = lit + (lit === 1 ? ' lamp' : ' lamps') + ' lit';

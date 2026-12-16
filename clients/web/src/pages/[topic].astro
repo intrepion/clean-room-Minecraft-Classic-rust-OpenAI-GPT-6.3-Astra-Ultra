@@ -51,7 +51,7 @@ const source = repo + '/tree/main/';
         <p>Run browser tests against a production build. Playwright drives Chromium through the public controls, including world selection, keyboard help and offline launch.</p>
         <pre><code>{'cd clients/web\nnpm ci\nnpx playwright install chromium\nnpm run build\nnpm run check\nnpm run test:e2e'}</code></pre>
         <p>Set <code>CHROMIUM_PATH</code> to use an existing Chromium executable. Test both browser backends on hardware before comparing visual quality or frame pacing.</p>
-        <p>Set <code>WINDKILN_SERVER_BIN</code> to your local server executable to exercise sync, multiplayer and challenge verification. Run <code>npm run test:coverage</code> to measure the TypeScript modules in an isolated build.</p>
+        <p>Set <code>WINDKILN_SERVER_BIN</code> to your local server executable to exercise sync, multiplayer and challenge verification. To measure the TypeScript modules, also set <code>WINDKILN_TEST_LIVEKIT</code> to a local LiveKit server executable and run <code>npm run test:coverage</code>.</p>
         <a href={source + 'docs/testing/'}>Read the verification plan</a>
       </>}
       {name === 'Benchmarks' && <>

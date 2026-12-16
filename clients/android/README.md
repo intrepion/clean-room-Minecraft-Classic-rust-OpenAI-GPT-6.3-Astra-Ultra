@@ -10,6 +10,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 This produces a debug APK and an unsigned release APK for arm64 and x86-64. The script generates the JNI libraries before running Gradle. Use it again whenever Rust changes.
 
+The build runs JUnit and checks the debug JaCoCo 0.8.16 XML with Python 3. The JVM gate requires full line and branch coverage of movement and save logic. It fails on missing reports. GardenActivity and Native need the Android runtime and remain outside this gate. Follow the [Android coverage guide](https://developer.android.com/studio/test/coverage-report) for separate device reports.
+
 ## Device checks
 
 Open the game with networking disabled. Move with the stick and drag the scenery to look. Choose a block, edit, undo and redo. Fly, rotate the device and return from the background. Reopen after stopping the process and verify the saved location and material. Repeat on a second GPU family. A JVM test has no surface or timing evidence.

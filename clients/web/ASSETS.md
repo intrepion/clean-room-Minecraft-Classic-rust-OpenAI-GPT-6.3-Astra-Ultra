@@ -12,3 +12,5 @@ Windkiln contributors created the following visuals and sounds for this game. Or
 ## Third-party material
 
 The build bundles Latin subsets of Nunito and Lilita One from Fontsource (SIL Open Font License) and Lucide icons (ISC and MIT). The generated notices.txt contains their original license texts.
+
+The optional voice path loads LiveKit Client and its worker (Apache 2.0). Their license is included in the generated notices. Voice testing uses a synthesized oscillator, with no audio recording.

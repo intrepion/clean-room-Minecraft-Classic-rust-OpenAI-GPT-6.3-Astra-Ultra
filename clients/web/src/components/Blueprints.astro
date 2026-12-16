@@ -1,0 +1,83 @@
+---
+import Compass from '@lucide/astro/icons/drafting-compass';
+import Close from '@lucide/astro/icons/x';
+import Target from '@lucide/astro/icons/crosshair';
+import Paint from '@lucide/astro/icons/paint-bucket';
+import Copy from '@lucide/astro/icons/copy';
+import Rotate from '@lucide/astro/icons/rotate-cw';
+import Paste from '@lucide/astro/icons/clipboard-paste';
+import Undo from '@lucide/astro/icons/undo-2';
+import { names } from '../game/materials';
+---
+<dialog id="blueprints" aria-labelledby="plans-title">
+  <button data-close class="close" aria-label="Close"><Close/></button>
+  <h2 id="plans-title"><Compass/>Blueprints</h2>
+  <p>Choose two corners. Use the crosshair to take the block in view, or the one underfoot.</p>
+  <div class="points">
+    <strong>Box</strong><span>X</span><span>Y</span><span>Z</span><span>Aim</span>
+    {['Corner A','Corner B','Destination'].map((name, row) => <>
+      <strong>{name}</strong>
+      {['X','Y','Z'].map(axis => <input type="number" required min="0" max="63" inputmode="numeric"
+        data-point={row} aria-label={name+' '+axis}/>)}
+      <button data-aim={row} aria-label={'Set '+name+' from view'}><Target/></button>
+    </>)}
+  </div>
+  <div class="strip">
+    <b id="box-size"></b>
+    <span>4,096 max</span>
+  </div>
+  <div class="buttons">
+    <select id="fill-block" aria-label="Fill material">
+      {names.map((name,i)=><option value={i}>{name}</option>)}
+    </select>
+    <button class="key" id="plan-fill"><Paint/>Fill</button>
+    <button class="key" id="plan-copy"><Copy/>Copy</button>
+  </div>
+  <section>
+    <strong>Clipboard</strong> <span id="stamp-size"></span>
+    <p>Paste starts at the destination and replaces blocks, including air.</p>
+    <div class="buttons pair">
+      <button class="key" id="plan-rotate"><Rotate/>Rotate 90°</button>
+      <button class="key primary" id="plan-paste"><Paste/>Paste</button>
+    </div>
+  </section>
+  <p id="plan-message" role="status" aria-live="polite"></p>
+  <button id="plan-undo"><Undo/>Undo blueprint</button>
+  <small>Up to eight batches in this session.</small>
+</dialog>
+<style>
+  #blueprints { max-width: min(94vw,510px); }
+  h2 {margin-bottom:.55rem}
+  p { font-size:.94rem; margin:.4rem 0 .8rem; }
+  .points {
+    display:grid; grid-template-columns: minmax(max-content,1.45fr) repeat(3,minmax(0,1fr)) 2.5rem;
+    align-items:center; text-align:center; gap:.4rem; font-size:.9rem;
+  }
+  .points strong {text-align:left}
+  .points span {color:var(--ocean)}
+  input,select {
+    width:100%; min-width:0; font:inherit; color:inherit; background:#fffdf1;
+    border:2px solid #937747; border-radius:9px; padding:.45rem .12rem; text-align:center;
+  }
+  input:invalid { border-color:#b74128; }
+  .points button {display:grid;place-items:center;min-height:40px;background:#bfebda;border-radius:9px;color:var(--ocean)}
+  .points button:hover {background:#92dac2}
+  .strip {display:flex; justify-content:space-between; gap:.4em; font-size:.88rem; margin:.7rem 0; color:var(--ocean)}
+  .buttons { display:grid;grid-template-columns:1.15fr 1fr 1fr; gap:.6rem; align-items:center }
+  .pair {grid-template-columns:1fr 1fr}
+  .key {font-size:1.1rem; gap:.3em; padding:.55em .25em;}
+  .key:disabled, #plan-undo:disabled { opacity:.5; cursor:default }
+  section {border-top:2px solid #dec08a; margin-top:1rem; padding-top:.75rem;}
+  #stamp-size {float:right; color:var(--ocean)}
+  #plan-message {min-height:1.4em; margin:.7em 0; color:var(--ocean)}
+  #plan-message[data-error] { color:#a43829; }
+  #plan-undo {display:inline-flex;align-items:center;gap:.25em;color:var(--ocean);font-weight:900;}
+  #plan-undo svg {width:18px;}
+  small {display:block}
+  @media(max-width:420px) {
+    .points {font-size:.8rem;gap:.28rem;}
+    .key {font-size:1rem}
+    .points input {appearance:textfield}
+    input::-webkit-inner-spin-button {appearance:none}
+  }
+</style>

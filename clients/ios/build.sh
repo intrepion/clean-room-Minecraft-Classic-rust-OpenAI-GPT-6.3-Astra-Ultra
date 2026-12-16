@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-swift test
+swift test --enable-code-coverage
+python3 check-coverage.py "$(swift test --show-codecov-path)"
 ./check-bridge.sh
 sdk=${SDK:-iphonesimulator}
 case "$sdk" in

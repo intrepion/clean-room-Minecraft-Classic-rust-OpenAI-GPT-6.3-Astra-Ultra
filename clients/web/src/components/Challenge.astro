@@ -1,0 +1,35 @@
+---
+import Close from '@lucide/astro/icons/x';
+import Play from '@lucide/astro/icons/play';
+import Trophy from '@lucide/astro/icons/trophy';
+import Upload from '@lucide/astro/icons/upload';
+---
+<dialog id="challenge" aria-labelledby="challenge-title">
+  <button data-close class="close" aria-label="Close"><Close/></button>
+  <h2 id="challenge-title"><Trophy/>Mill challenge</h2>
+  <p>Cross the bridge and place one copper block in the broken line at the mill. Light all three lamps within 60 seconds.</p>
+  <p id="run-result" role="status"></p>
+  <button id="run-start" class="key primary"><Play fill="currentColor"/>Start run</button>
+  <p id="run-help">Your garden stays as you left it. Pause to end a run.</p>
+  <p id="scores-info"></p>
+  <button id="run-submit" class="key" hidden><Upload/>Submit replay</button>
+  <button id="run-board" class="key" hidden><Trophy/>Leaderboard</button>
+  <p id="run-status" role="status"></p>
+  <ol id="run-ranks" aria-label="Group leaderboard"></ol>
+</dialog>
+<span id="run-clock" class="chip" role="timer" aria-label="Seconds left" hidden></span>
+<style>
+  #challenge { max-width: min(460px, 94vw); }
+  #challenge .key { width: 100%; font-size: 1.15rem; }
+  #run-submit { margin-bottom: 1rem; }
+  #run-clock {
+    position: fixed; top: max(1.1rem, env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right));
+    pointer-events: none; font-variant-numeric: tabular-nums;
+  }
+  #run-result:not(:empty) { color: var(--ocean); font-weight: 800; }
+  #run-ranks { font-variant-numeric: tabular-nums; text-align: left; columns: 2; }
+  #run-ranks:empty, p:empty { display: none; }
+  @media (max-width: 380px) {
+    #challenge h2 { font-size: 1.55rem; }
+  }
+</style>

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { test, expect } from '@playwright/test';
+import { test, expect } from './browser';
 
 test('the title menu offers play, saves and keyboard help before entering the world', async ({ page }) => {
   await page.goto('./');
@@ -82,7 +82,7 @@ test('a local world can be played, edited, paused and restored by name', async (
 
 test('a 600 tick replay matches the native seed 42 world hash', async ({ page }) => {
   test.setTimeout(300000);
-  await page.setViewportSize({ width: 480, height: 300 });
+  await page.setViewportSize(process.env.WK_COVERAGE ? { width: 240, height: 150 } : { width: 480, height: 300 });
   await page.goto('./play/?replay=600');
   await expect(page.getByText('Replay', { exact: true })).toBeVisible();
   await expect(page.getByText('b9cdc4ad853cd39b', { exact: true })).toBeVisible({ timeout: 280000 });

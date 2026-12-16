@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './browser';
 import { PNG } from 'pngjs';
 
 test('the opening panorama contains sunlit greenery and warm terrain beyond the menu', async ({ page }, info) => {
@@ -21,4 +21,14 @@ test('the opening panorama contains sunlit greenery and warm terrain beyond the 
     expect(Math.min(grass, clay)).toBeGreaterThan(300);
     await info.attach('Title', { body: picture, contentType: 'image/png' });
   }).toPass({ timeout: 15000 });
+});
+
+test('the garden after 30 frames matches the approved view', async ({page}) => {
+  await page.setViewportSize({width: 640, height: 400});
+  await page.goto('./play/?replay=30');
+  await expect(page.locator('#hash')).toHaveText('9900b4a538046b96', {timeout:45000});
+  await page.addStyleTag({content: '#replay, .tools { display:none !important }'});
+  await expect(page).toHaveScreenshot('garden.png', {
+    threshold: 0.18, maxDiffPixelRatio: 0.015, animations:'disabled',
+  });
 });
