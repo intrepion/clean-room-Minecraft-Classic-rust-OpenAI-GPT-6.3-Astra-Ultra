@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/engine"]
+members = ["crates/engine", "crates/rendering", "crates/browser"]
 exclude = ["clients/desktop/*"]
 
 [profile.release]

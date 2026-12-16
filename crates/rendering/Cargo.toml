@@ -1,0 +1,16 @@
+[package]
+name = "windkiln-rendering"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+windkiln-engine = { path = "../engine" }
+bytemuck = { version = "1.25", features = ["derive"] }
+glam = "0.34.3"
+wgpu = { version = "31.0.1", default-features = false, features = ["std", "wgsl"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+wgpu = { version = "31.0.1", default-features = false, features = ["metal", "gles", "dx12", "vulkan"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wgpu = { version = "31.0.1", default-features = false, features = ["webgpu", "webgl"] }

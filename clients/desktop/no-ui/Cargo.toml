@@ -1,0 +1,9 @@
+[workspace]
+
+[package]
+name = "windkiln-no-ui"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+windkiln-desktop = { path = "../runtime", features = ["window"] }

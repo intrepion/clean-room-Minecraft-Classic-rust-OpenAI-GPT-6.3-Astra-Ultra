@@ -1,0 +1,28 @@
+[package]
+name = "windkiln-desktop"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+windkiln-engine = { path = "../../../crates/engine" }
+
+[workspace]
+
+[features]
+window = ["dep:windkiln-rendering", "dep:font8x8", "dep:winit", "dep:pollster"]
+
+[dependencies.windkiln-rendering]
+path = "../../../crates/rendering"
+optional = true
+
+[dependencies.winit]
+version = "0.30.13"
+optional = true
+
+[dependencies.font8x8]
+version = "0.3.1"
+optional = true
+
+[dependencies.pollster]
+version = "1.0.3"
+optional = true

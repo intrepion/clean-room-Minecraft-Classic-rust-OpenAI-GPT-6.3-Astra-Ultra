@@ -1,0 +1,14 @@
+[package]
+name = "windkiln-browser"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+windkiln-engine = { path = "../engine" }
+windkiln-rendering = { path = "../rendering" }
+wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4.80"
+web-sys = { version = "0.3", features = ["HtmlCanvasElement", "console"] }
