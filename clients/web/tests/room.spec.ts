@@ -39,6 +39,8 @@ test('private room exchanges encrypted microphone tracks and stops on leave', as
     const key = randomBytes(32).toString('hex');
     const players = [await browser.newPage(), await browser.newPage()];
     for (const [i,page] of players.entries()) {
+      await page.setViewportSize({width:900, height:680});
+      page.setDefaultTimeout(25000);
       await observe(page);
       await page.bringToFront();
       // A sustained test tone is audible long enough to trigger the relay's
@@ -52,6 +54,9 @@ test('private room exchanges encrypted microphone tracks and stops on leave', as
           tone.connect(sink);
           tone.start();
           await ac.resume();
+          // The listener tab may be in the background by the time the
+          // remote track arrives. Reuse its already active fixture context.
+          Object.assign(window, { fixtureAudio: ac });
           return sink.stream;
         };
       });
@@ -77,10 +82,9 @@ test('private room exchanges encrypted microphone tracks and stops on leave', as
       await page.locator('#resume').click();
     }
     for (const page of players) await expect(page.locator('#listeners input')).toHaveCount(1);
-    const heard = await players[0].evaluateHandle(async () => {
+    const heard = await players[0].evaluateHandle(() => {
       const stream = document.querySelector('audio')!.srcObject as MediaStream;
-      const ac = new AudioContext();
-      await ac.resume();
+      const ac = (window as typeof window & { fixtureAudio: AudioContext }).fixtureAudio;
       const analyser = ac.createAnalyser();
       ac.createMediaStreamSource(stream).connect(analyser);
       return analyser;

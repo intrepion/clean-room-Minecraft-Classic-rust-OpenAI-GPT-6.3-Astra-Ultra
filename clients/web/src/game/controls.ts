@@ -35,6 +35,8 @@ export function controls(game: Game, commands: Commands) {
   document.addEventListener('pointerlockchange', () => {
     const was = locked;
     locked = document.pointerLockElement === canvas;
+    // Permission can arrive after stop() opened a menu or left the world.
+    if (locked && !commands.active()) document.exitPointerLock();
     if (was && !locked && commands.active()) commands.pause();
   });
   document.addEventListener('mousemove', event => {
