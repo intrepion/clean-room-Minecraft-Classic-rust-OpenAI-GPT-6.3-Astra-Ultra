@@ -66,13 +66,11 @@ jobs:
         run: tools/verify-coverage.sh rendering Cargo.toml -p windkiln-rendering
       - if: matrix.group == 'server'
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y protobuf-compiler
+          tools/ci-ubuntu.sh protobuf-compiler
           tools/verify-coverage.sh server server/Cargo.toml
       - if: matrix.group == 'native'
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y protobuf-compiler
+          tools/ci-ubuntu.sh protobuf-compiler
           tools/verify-coverage.sh native clients/desktop/online/Cargo.toml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -149,8 +147,11 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: package
-          workspaces: clients/desktop/raw-wgpu
+          workspaces: clients/desktop/raw-wgpu -> ${{ runner.temp }}/wk-build
       - run: python tools/bundle.py
+        env:
+          # A long checkout path can exceed the Windows linker path limit.
+          CARGO_TARGET_DIR: ${{ runner.temp }}/wk-build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windkiln-${{ matrix.os }}
@@ -231,8 +232,7 @@ jobs:
             server
       - name: Install WebAssembly bindings and protoc
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y protobuf-compiler
+          tools/ci-ubuntu.sh protobuf-compiler
           archive=wasm-bindgen-0.2.130-x86_64-unknown-linux-musl.tar.gz
           curl -fsSL --retry 3 "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/$archive" -o "$RUNNER_TEMP/$archive"
           echo "9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f  $RUNNER_TEMP/$archive" | sha256sum -c -

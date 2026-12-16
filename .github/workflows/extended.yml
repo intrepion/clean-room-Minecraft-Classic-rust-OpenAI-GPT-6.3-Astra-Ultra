@@ -43,15 +43,17 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ${{ matrix.ui }}
-          workspaces: ${{ env.CLIENT }}
+          workspaces: ${{ env.CLIENT }} -> ${{ runner.temp }}/wk-build
       - shell: bash
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/wk-build
         run: |
           cd "$CLIENT"
           cargo fmt --check
           cargo test --locked
           cargo build --locked --release
           cargo tree --locked --edges normal,build > tree.txt
-          python -c 'import hashlib,pathlib,sys; p=pathlib.Path(sys.argv[1]); print(hashlib.file_digest(p.open("rb"),"sha256").hexdigest(),p,p.stat().st_size)' "target/release/windkiln-${{ matrix.ui }}${{ runner.os == 'Windows' && '.exe' || '' }}" > binary.txt
+          python -c 'import hashlib,pathlib,sys; p=pathlib.Path(sys.argv[1]); print(hashlib.file_digest(p.open("rb"),"sha256").hexdigest(),p,p.stat().st_size)' "$CARGO_TARGET_DIR/release/windkiln-${{ matrix.ui }}${{ runner.os == 'Windows' && '.exe' || '' }}" > binary.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: graph-${{ matrix.os }}-${{ matrix.ui }}
@@ -68,8 +70,7 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y protobuf-compiler
+          tools/ci-ubuntu.sh protobuf-compiler
           cargo build --locked --release --manifest-path server/Cargo.toml
           cargo build --locked --release --manifest-path benchmarks/group/Cargo.toml
           cargo test --locked --release --manifest-path benchmarks/group/Cargo.toml -- --include-ignored
@@ -97,8 +98,7 @@ jobs:
           tool: cargo-llvm-cov@0.9.4
       - run: rustup toolchain install nightly-2026-12-16 --profile minimal --component llvm-tools-preview
       - run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y fonts-dejavu-core mesa-vulkan-drivers libxkbcommon-dev
+          tools/ci-ubuntu.sh fonts-dejavu-core mesa-vulkan-drivers libxkbcommon-dev
           export XDG_RUNTIME_DIR="$(mktemp -d)"
           tools/verify-coverage.sh ${{ matrix.ui }} clients/desktop/${{ matrix.ui }}/Cargo.toml -- --include-ignored
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
