@@ -34,3 +34,24 @@ cargo run --release --locked -p windkiln-engine --bin windkiln-replay -- --seed 
 The recording flies to a missing link, places copper, undoes the edit and restores it. A changed digest needs a compatibility explanation. A snapshot records 64³ voxels in X/Z/Y order, tick, fixed-point motion, selection and bounded undo history. WKIL v1 uses little-endian numbers, length-bounded runs and an FNV-1a checksum for damage detection. Treat saves as untrusted regardless of checksum.
 
 For local coverage install cargo-llvm-cov 0.9.4 and run `rustup toolchain install nightly-2026-12-16 --profile minimal --component llvm-tools-preview` followed by `tools/verify-coverage.sh engine Cargo.toml -p windkiln-engine`. Inspect target/coverage and ratchet the numerator and denominator in tools/coverage for sustained gains. The base-branch guard rejects lower or missing baselines.
+
+## Play in a browser
+
+Install Node 26 LTS, npm and rustup. From the root run the commands below. The generated JavaScript bindings and wasm live under clients/web/public/game and stay out of Git.
+
+```sh
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+cd clients/web
+npm ci
+npm run build
+npm run check
+npm run preview
+```
+
+The preview server prints a local URL. Launch once online and wait for the offline indication. Export a copy from the pause menu to move a world. A cached page and local saves can both disappear when the browser clears site data.
+
+Run `npx playwright install chromium` and `npm run test:e2e` in clients/web. To test the Pages path, set `BASE_PATH` to the slash-delimited repository name before building and testing. Set `WINDKILN_SERVER_BIN` to the absolute path of the locally built server for the live sync test. Never pass real invitations or databases to CI.
+
+## Desktop and bindings
+
+Use `cargo test --locked --manifest-path clients/desktop/runtime/Cargo.toml` for controls and `cargo test -p windkiln-rendering --locked` for geometry. Each client has its own Cargo.lock. Try `cargo run --release --manifest-path clients/desktop/no-ui/Cargo.toml --locked -- --seed 42 --ticks 600` for a graphical replay without interface rendering. Both native clients print the final digest when replaying.

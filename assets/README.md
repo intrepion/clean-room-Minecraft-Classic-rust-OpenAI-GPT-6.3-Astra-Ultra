@@ -7,3 +7,5 @@ Record the creator, creation method, source path and any third-party terms when 
 | Source | Method | Creator and license |
 |---|---|---|
 | crates/engine/src/garden.rs | Original seeded island, windmill, orchard and puzzle layout expressed as voxel placements | Windkiln contributors · CC BY 4.0 for the generated scene |
+| crates/rendering/src/tiles.rs and scene.wgsl | Procedural surface markings, sky, light and animated windmill sails | Windkiln contributors · CC BY 4.0 for the generated art |
+| docs/sky-garden.png | Capture of seed 42 on the web client | Windkiln contributors · CC BY 4.0, [web credits](../clients/web/ASSETS.md) |

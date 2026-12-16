@@ -20,3 +20,7 @@ The Rust checker only counts each component's src directory. Other paths contain
 ## Mutation evidence
 
 For the first wind module trial, run `cargo mutants -p windkiln-engine --file crates/engine/src/wind.rs --jobs 2 --no-shuffle` with cargo-mutants 27.1.0. The first pass caught 39/42 mutations. Testing all six directions and the highest legal block ID caught the remaining three on the second pass. This sample covers the wind module alone. Broader scheduled results are stored as workflow artifacts.
+
+## Platform scope
+
+The default desktop-runtime coverage measures input, layout and replay. The window feature is tested separately through native builds and gameplay replays. Renderer coverage includes the GPU submission path in the denominator even on CPU-only runners. Its low initial coverage flags a real gap. Browser tests exercise the actual shader, WebAssembly bridge, screen controls, touch, offline cache and a portable save through Playwright. The screenshot check measures distinct plant and terracotta regions outside the interface. An empty or single-color canvas must fail. Extend to per-driver golden captures before qualifying a release.

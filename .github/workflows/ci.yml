@@ -36,6 +36,10 @@ jobs:
       - run: cargo test -p windkiln-engine --locked
       - run: cargo run --release --locked -p windkiln-engine --bin windkiln-replay -- --seed 42 --ticks 600 --expect b9cdc4ad853cd39b
   coverage:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [logic, rendering, server]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,12 +52,22 @@ jobs:
           tool: cargo-llvm-cov@0.9.4
       - if: github.event_name == 'pull_request'
         run: python3 tools/check_floors.py HEAD^
-      - run: tools/verify-coverage.sh engine Cargo.toml -p windkiln-engine
-      - run: tools/verify-coverage.sh bench benchmarks/orchestrator/Cargo.toml
+      - if: matrix.group == 'logic'
+        run: |
+          tools/verify-coverage.sh engine Cargo.toml -p windkiln-engine
+          tools/verify-coverage.sh bench benchmarks/orchestrator/Cargo.toml
+          tools/verify-coverage.sh desktop clients/desktop/runtime/Cargo.toml
+      - if: matrix.group == 'rendering'
+        run: tools/verify-coverage.sh rendering Cargo.toml -p windkiln-rendering
+      - if: matrix.group == 'server'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y protobuf-compiler
+          tools/verify-coverage.sh server server/Cargo.toml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: coverage
+          name: coverage-${{ matrix.group }}
           path: target/coverage
   smoke-benchmark:
     runs-on: ubuntu-latest
@@ -74,11 +88,99 @@ jobs:
           path: |
             smoke.json
             engine-tree.txt
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: desktop
+      - shell: bash
+        run: |
+          cargo fmt --all --check
+          cargo test --locked -p windkiln-rendering
+          cargo test --manifest-path clients/desktop/runtime/Cargo.toml --locked
+          for client in raw-wgpu no-ui; do
+            cargo build --manifest-path clients/desktop/$client/Cargo.toml --locked
+          done
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BASE_PATH: /${{ github.event.repository.name }}/
+      WINDKILN_SERVER_BIN: ${{ github.workspace }}/server/target/debug/windkiln-server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: clients/web/package-lock.json
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: web
+          workspaces: |
+            .
+            server
+      - name: Install WebAssembly bindings and protoc
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y protobuf-compiler
+          archive=wasm-bindgen-0.2.130-x86_64-unknown-linux-musl.tar.gz
+          curl -fsSL --retry 3 "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/$archive" -o "$RUNNER_TEMP/$archive"
+          echo "9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" --strip-components=1 -C "$RUNNER_TEMP" "${archive%.tar.gz}/wasm-bindgen"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - working-directory: server
+        run: |
+          cargo test --locked
+          cargo build --locked
+      - working-directory: clients/web
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run build
+          npm run check
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: web-failure
+          path: clients/web/test-results
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          path: clients/web/dist
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
   verified:
     name: Windkiln verification
     runs-on: ubuntu-latest
     if: always()
-    needs: [contracts, replay, coverage, smoke-benchmark]
+    needs: [contracts, replay, coverage, smoke-benchmark, desktop, web]
     steps:
       - env:
           JOBS: ${{ toJSON(needs) }}

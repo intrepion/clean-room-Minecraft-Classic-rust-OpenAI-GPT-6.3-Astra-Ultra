@@ -8,9 +8,16 @@ updates:
       workflow-tools:
         update-types: [minor, patch]
   - package-ecosystem: cargo
-    directories: ["/", "/benchmarks/orchestrator"]
+    directories: ["/", "/benchmarks/orchestrator", "/clients/desktop/*", "/server"]
     schedule:
       interval: weekly
     groups:
       rust:
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /clients/web
+    schedule:
+      interval: weekly
+    groups:
+      web:
         update-types: [minor, patch]
