@@ -18,13 +18,13 @@
   "dependencies": {
     "@fontsource-variable/nunito": "5.3.1",
     "@fontsource/lilita-one": "5.3.1",
-    "@lucide/astro": "1.93.0",
+    "@lucide/astro": "1.94.0",
     "astro": "7.5.2",
     "livekit-client": "2.26.3"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@types/pngjs": "6.0.5",
     "istanbul-lib-coverage": "3.2.2",
